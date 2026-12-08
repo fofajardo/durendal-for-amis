@@ -9,7 +9,8 @@ import { showConfirm } from "#core/modals.js";
 import { getIgnoredGradesList } from "#core/course_utils.js";
 import { getCurriculumChecklist } from "./curriculum_checklist.js";
 import { updateHonorsCalculator } from "./honors_calculator.js";
-import { openGradeModal, openPlanModal } from "./plan_modals.js";
+import { openGradeModal } from "./grade_modal.js";
+import { openPlanModal } from "./course_picker_modal.js";
 import { refreshAcademicCareer } from "#features/academic_career/academic_career_page.js";
 import {
   clearPlannedCourse,
