@@ -18,6 +18,15 @@
     "format": "prettier --write \"src/**/*.{js,ts,css,json}\" \"*.{js,json}\"",
     "formatp": "prettier --ignore-path .prettierignore --write plugins"
   },
+  "webExt": {
+    "run": {
+      "firefoxProfile": "test-durendal",
+      "keepProfileChanges": true,
+      "startUrl": [
+        "about:debugging#/runtime/this-firefox"
+      ]
+    }
+  },
   "devDependencies": {
     "@types/chrome": "^0.3.7",
     "esbuild": "^0.25.0",
