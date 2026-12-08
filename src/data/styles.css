@@ -126,7 +126,7 @@ iconify-icon {
 .damis-page-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
   flex-wrap: wrap;
 }
@@ -1183,7 +1183,7 @@ input:checked + .damis-slider:before {
 .damis-tab-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 1rem;
   flex-wrap: wrap;
   gap: 0.5rem;
