@@ -57,57 +57,58 @@ export function createToolsDropdown(opts: ToolsMenuOptions): HTMLElement {
     items.push({
       kind: "checkbox",
       id: "damis-show-hidden-checkbox",
-      label: `Show hidden courses taken (${opts.ignoredCount})`,
+      label: `Show hidden courses (${opts.ignoredCount})`,
       checked: opts.hiddenCoursesVisible,
       onClick: opts.onToggleHidden,
     });
   }
 
   items.push(
-    {
-      kind: "checkbox",
-      id: "damis-apply-hidden-checkbox",
-      label: "Hide courses outside Plan Mode",
-      checked: opts.applyInNonPlan,
-      onClick: opts.onToggleApplyHidden,
-    },
+    { kind: "divider" },
     {
       kind: "checkbox",
       id: "damis-plan-mode-checkbox",
-      label: "Plan Mode",
+      label: "Enable Plan Mode",
       checked: opts.planMode,
       onClick: opts.onTogglePlanMode,
     }
   );
 
   if (opts.planMode) {
-    items.push(
-      { kind: "divider" },
-      {
-        kind: "checkbox",
-        id: "damis-test-grades-empty-toggle",
-        label: "Test Grades: Mock Empty",
-        checked: opts.testGradesDataset === "empty",
-        onClick: opts.onToggleMockEmpty,
-      },
-      {
-        id: "damis-clear-plan-data-btn",
-        label: "Reset Plan Data",
-        icon: "mdi:trash-can",
-        onClick: opts.onResetPlanData,
-      }
-    );
+    items.push({
+      kind: "checkbox",
+      id: "damis-test-grades-empty-toggle",
+      label: "Use empty grades (mock)",
+      checked: opts.testGradesDataset === "empty",
+      onClick: opts.onToggleMockEmpty,
+    });
   }
 
-  items.push(
-    { kind: "divider" },
-    {
-      id: "damis-clear-curriculum-btn",
-      label: "Clear Curriculum",
-      icon: "mdi:book-remove-outline",
-      onClick: opts.onClearCurriculum,
-    }
-  );
+  items.push({
+    kind: "checkbox",
+    id: "damis-apply-hidden-checkbox",
+    label: "Hide courses outside Plan Mode",
+    checked: opts.applyInNonPlan,
+    onClick: opts.onToggleApplyHidden,
+  });
+
+  items.push({ kind: "divider" });
+
+  if (opts.planMode) {
+    items.push({
+      id: "damis-clear-plan-data-btn",
+      label: "Reset plan data",
+      icon: "mdi:trash-can",
+      onClick: opts.onResetPlanData,
+    });
+  }
+
+  items.push({
+    id: "damis-clear-curriculum-btn",
+    label: "Clear curriculum",
+    icon: "mdi:book-remove-outline",
+    onClick: opts.onClearCurriculum,
+  });
 
   return createDropdown({
     id: "damis-plan-tools-dropdown",
