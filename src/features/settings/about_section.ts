@@ -5,13 +5,14 @@
 import {
   DURENDAL_VERSION,
   DURENDAL_COMMIT,
+  DURENDAL_REPO_URL,
   DURENDAL_BUILD_TIME,
   DURENDAL_LOGO_DATA_URL,
   IS_WEB_EXTENSION,
 } from "#core/config.js";
 import van from "vanjs-core";
 
-const { div, img, p, table, tbody, tr, td } = van.tags;
+const { a, div, img, p, table, tbody, tr, td } = van.tags;
 
 /**
  * Renders the About section with the Durendal logo, description, and build metadata table.
@@ -27,9 +28,22 @@ export function renderAboutSection(
     ? new Date(DURENDAL_BUILD_TIME).toLocaleString()
     : "Unknown";
 
-  const rows = [
+  const commitValue: string | Node =
+    DURENDAL_REPO_URL && DURENDAL_COMMIT && DURENDAL_COMMIT !== "unknown"
+      ? a(
+          {
+            href: `${DURENDAL_REPO_URL}/commit/${DURENDAL_COMMIT}`,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            class: "damis-text-primary",
+          },
+          DURENDAL_COMMIT
+        )
+      : DURENDAL_COMMIT || "Unknown";
+
+  const rows: Array<{ label: string; value: string | Node }> = [
     { label: "Version", value: `v${DURENDAL_VERSION || "1.0.0"}` },
-    { label: "Commit", value: DURENDAL_COMMIT || "Unknown" },
+    { label: "Commit", value: commitValue },
     {
       label: "Build Target",
       value: IS_WEB_EXTENSION ? "WebExtension" : "Userscript",

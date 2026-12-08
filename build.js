@@ -80,6 +80,9 @@ if (
       __AMIS_DOMAIN__: JSON.stringify(AMIS_DOMAIN),
       __DURENDAL_VERSION__: JSON.stringify(version),
       __DURENDAL_COMMIT__: JSON.stringify(getGitCommit()),
+      __DURENDAL_REPO_URL__: JSON.stringify(
+        (process.env.DURENDAL_REPO_URL || "").replace(/\/+$/, "")
+      ),
       __DURENDAL_BUILD_TIME__: JSON.stringify(new Date().toISOString()),
       __DURENDAL_LICENSE__: JSON.stringify(licenseText),
       __DURENDAL_LOGO_DATA_URL__: JSON.stringify(logoDataUrl),
