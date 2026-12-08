@@ -1,5 +1,5 @@
 /**
- * @file Curriculum checklist table builder and cell renderers for the Plan tab.
+ * @file Curriculum checklist table renderer for the Plan tab.
  */
 
 import {
@@ -13,10 +13,12 @@ import {
   getPlanData,
   getPlanSlotKey,
   isGradeIgnored,
+  type PlanDataMap,
 } from "./plan_storage.js";
 import { Icon } from "#core/ui.js";
 import van from "vanjs-core";
 import type {
+  ChecklistCourseGroup,
   ChecklistCourseStandalone,
   ChecklistTermGroup,
   FailedTake,
@@ -31,52 +33,6 @@ const INTERACTIVE_PLACEHOLDER_TYPES = new Set([
   "SPECIALIZED",
 ]);
 
-interface PlanCodeCell {
-  code: string;
-  isCompleted: boolean;
-  isGroup?: boolean;
-  isPlaceholder?: boolean;
-  placeholderType?: string;
-  slotIndex?: number;
-  plannedCourseCode?: string;
-  isPlannedOnly?: boolean;
-  year?: string | number;
-  sem?: string | number;
-}
-
-interface PlanTitleCell {
-  title: string;
-  isCompleted: boolean;
-  isGroup?: boolean;
-  isOutOfOrder?: boolean;
-  outOfOrderReason?: string;
-  termName?: string;
-  isPlaceholder?: boolean;
-  placeholderType?: string;
-  slotIndex?: number;
-  plannedCourseCode?: string;
-  isPlannedOnly?: boolean;
-  year?: string | number;
-  sem?: string | number;
-  courseId?: string | number;
-  termCode?: string | number;
-  failedTakes?: FailedTake[];
-}
-
-interface PlanGradeCell {
-  isCompleted: boolean;
-  grade?: string;
-  units: number;
-  isNonGpa: boolean;
-  isPlaceholder?: boolean;
-  placeholderType?: string;
-  slotIndex?: number;
-  plannedCourseCode?: string;
-  year?: string | number;
-  sem?: string | number;
-  plannedGrade?: string;
-}
-
 interface GroupCourseOption {
   courseId: string | number;
   code: string;
@@ -84,44 +40,6 @@ interface GroupCourseOption {
   units: number;
   isNonGpa: boolean;
 }
-
-interface PlanActionCell {
-  isActions: true;
-  isCompleted: boolean;
-  grade?: string;
-  units?: number;
-  isNonGpa?: boolean;
-  courseId?: string | number;
-  termCode?: string | number;
-  failedTakes?: FailedTake[];
-  isPlaceholder?: boolean;
-  placeholderType?: string;
-  slotIndex?: number;
-  plannedCourseCode?: string;
-  year?: string | number;
-  sem?: string | number;
-  groupCourses?: GroupCourseOption[];
-}
-
-type PlanHeaderRow = {
-  kind: "header";
-  yearText: string;
-  semText: string;
-};
-type PlanTotalRow = {
-  kind: "total";
-  title: string;
-  display: string | number;
-};
-type PlanCourseRow = {
-  kind: "course";
-  code: PlanCodeCell;
-  title: PlanTitleCell;
-  type: string;
-  grade: PlanGradeCell;
-  actions?: PlanActionCell;
-};
-type PlanRow = PlanHeaderRow | PlanTotalRow | PlanCourseRow;
 
 export interface PlanTableOptions {
   curriculumId: string | number;
@@ -170,35 +88,6 @@ function formatSlotIndex(slotIndex: number | undefined | null): string {
   return "";
 }
 
-function renderPlaceholderInlineActions(cellTitle: PlanTitleCell) {
-  const indexStr = formatSlotIndex(cellTitle.slotIndex);
-  return div(
-    { class: "damis-plan-inline-actions" },
-    button(
-      {
-        class: "damis-select-course-btn damis-plan-link damis-text-primary",
-        "data-year": String(cellTitle.year || ""),
-        "data-sem": String(cellTitle.sem || ""),
-        "data-type": String(cellTitle.placeholderType || ""),
-        "data-index": indexStr,
-        "data-planned": String(cellTitle.plannedCourseCode || ""),
-      },
-      "Change"
-    ),
-    span({ class: "damis-plan-sep" }, "|"),
-    button(
-      {
-        class: "damis-clear-course-btn damis-plan-link damis-text-danger",
-        "data-year": String(cellTitle.year || ""),
-        "data-sem": String(cellTitle.sem || ""),
-        "data-type": String(cellTitle.placeholderType || ""),
-        "data-index": indexStr,
-      },
-      "Clear"
-    )
-  );
-}
-
 function parseUnits(
   primary: string | number | null | undefined,
   fallback: string | number | null | undefined
@@ -218,405 +107,330 @@ function parseUnits(
   return u;
 }
 
-function buildPlanRows(
-  filteredTerms: ChecklistTermGroup[],
-  opts: PlanTableOptions
-): PlanRow[] {
-  const { planMode, showGradesInsteadOfUnits } = opts;
-  const planData = planMode ? getPlanData(opts.curriculumId) : {};
-  let data: PlanRow[] = [];
-
-  for (let term of filteredTerms) {
-    let yearLabel = Number(term.year) > 0 ? `Year ${term.year}` : "N/A";
-    let semLabel = "Unaccounted";
-    if (term.sem === "1") {
-      semLabel = "First Semester";
-    } else if (term.sem === "2") {
-      semLabel = "Second Semester";
-    } else if (term.sem === "3") {
-      semLabel = "Midyear";
-    }
-
-    data.push({
-      kind: "header",
-      yearText: yearLabel,
-      semText: semLabel,
-    });
-
-    let termGpaUnits = 0;
-    let termNonGpaUnits = 0;
-
-    for (let item of term.standalone) {
-      let typeText = "";
-      let titleToCheck =
-        item.completedTitle ||
-        (item.cc && item.cc.course && item.cc.course.title) ||
-        "";
-      let isGe = hasGePrefix(titleToCheck);
-
-      if (item.isPlaceholder) {
-        if (item.placeholderType === "GE_ELECTIVE") {
-          typeText =
-            item.isCompleted || item.plannedCourseCode ? "GE Elective" : "";
-        } else if (item.placeholderType === "ELECTIVE") {
-          typeText =
-            item.isCompleted || item.plannedCourseCode ? "Elective" : "";
-        } else if (item.placeholderType === "MAJOR") {
-          typeText =
-            item.isCompleted || item.plannedCourseCode || !planMode
-              ? "Major"
-              : "";
-        } else if (item.placeholderType === "SPECIALIZED") {
-          typeText =
-            item.isCompleted || item.plannedCourseCode || !planMode
-              ? "Specialized"
-              : "";
-        }
-      } else if (item.cc && item.cc.sem === "5") {
-        typeText = "Unaccounted";
-      } else if (isGe) {
-        typeText = "GE";
-      }
-
-      let u = parseUnits(item.cc?.course?.units, item.gradeUnits);
-      let courseId = item.cc?.course?.course_id || 0;
-      let isNonGpa = isNonGpaCourse(courseId);
-      if (planMode && !item.isCompleted) {
-        let entry =
-          planData[
-            getPlanSlotKey(
-              item.courseId,
-              item.cc?.year,
-              item.cc?.sem,
-              item.placeholderType,
-              item.slotIndex
-            )
-          ];
-        if (entry?.units !== undefined && !isNaN(entry.units)) {
-          u = entry.units;
-        }
-        if (typeof entry?.isNonGpa === "boolean") {
-          isNonGpa = entry.isNonGpa;
-        }
-      }
-      if (isNonGpa) {
-        termNonGpaUnits += u;
-      } else {
-        termGpaUnits += u;
-      }
-
-      data.push({
-        kind: "course",
-        code: {
-          code: item.completedWith || item.cc.course.course_code,
-          isCompleted: item.isCompleted,
-          isGroup: false,
-          isPlaceholder: item.isPlaceholder,
-          placeholderType: item.placeholderType,
-          slotIndex: item.slotIndex,
-          plannedCourseCode: item.plannedCourseCode,
-          isPlannedOnly: item.isPlannedOnly,
-          year: item.cc?.year,
-          sem: item.cc?.sem,
-        },
-        title: {
-          title: cleanCourseTitle(item.completedTitle || item.cc.course.title),
-          isCompleted: item.isCompleted,
-          isGroup: false,
-          isOutOfOrder: item.isOutOfOrder,
-          outOfOrderReason: item.outOfOrderReason,
-          termName: item.termName,
-          isPlaceholder: item.isPlaceholder,
-          placeholderType: item.placeholderType,
-          slotIndex: item.slotIndex,
-          plannedCourseCode: item.plannedCourseCode,
-          isPlannedOnly: item.isPlannedOnly,
-          year: item.cc?.year,
-          sem: item.cc?.sem,
-          courseId: item.courseId,
-          termCode: item.termCode,
-          failedTakes: item.failedTakes,
-        },
-        type: typeText,
-        grade: {
-          isCompleted: item.isCompleted,
-          grade: item.grade,
-          units: u,
-          isNonGpa,
-          isPlaceholder: item.isPlaceholder,
-          placeholderType: item.placeholderType,
-          slotIndex: item.slotIndex,
-          plannedCourseCode: item.plannedCourseCode,
-          year: item.cc?.year,
-          sem: item.cc?.sem,
-          plannedGrade: item.plannedGrade,
-        },
-        actions: planMode
-          ? {
-              isActions: true,
-              isCompleted: item.isCompleted,
-              grade: item.grade,
-              units: u,
-              isNonGpa,
-              courseId: item.courseId,
-              termCode: item.termCode,
-              failedTakes: item.failedTakes,
-              isPlaceholder: item.isPlaceholder,
-              placeholderType: item.placeholderType,
-              slotIndex: item.slotIndex,
-              plannedCourseCode: item.plannedCourseCode,
-              year: item.cc?.year,
-              sem: item.cc?.sem,
-            }
-          : undefined,
-      });
-    }
-
-    for (let groupId in term.groups) {
-      let group = term.groups[groupId];
-      let groupTypeText = "";
-
-      let groupTitleToCheck = group.completedTitle || "";
-      if (!groupTitleToCheck && group.courses && group.courses.length > 0) {
-        for (let c of group.courses) {
-          if (c.course && c.course.title && hasGePrefix(c.course.title)) {
-            groupTitleToCheck = c.course.title;
-            break;
-          }
-        }
-      }
-
-      if (hasGePrefix(groupTitleToCheck)) {
-        groupTypeText = "GE";
-      }
-
-      let u = parseUnits(
-        group.courses && group.courses[0]?.course?.units,
-        group.gradeUnits ?? undefined
-      );
-      let courseId = group.isCompleted
-        ? group.completedCourseId
-        : group.courses[0]?.course?.course_id || 0;
-
-      let groupPlannedGrade: string | undefined = undefined;
-      let plannedGroupCourseId: string | number | undefined = group.courseId;
-      let groupCourseOptions: GroupCourseOption[] = [];
-      if (!group.isCompleted && group.courses && group.courses.length > 0) {
-        groupCourseOptions = group.courses.map((c) => {
-          let cId = c.course?.course_id || c.course_id || 0;
-          return {
-            courseId: cId,
-            code: c.course?.course_code || "Unknown",
-            title: cleanCourseTitle(c.course?.title || ""),
-            units: parseUnits(c.course?.units, 3),
-            isNonGpa: isNonGpaCourse(cId),
-          };
-        });
-        if (planMode) {
-          for (const opt of groupCourseOptions) {
-            let entry =
-              planData[getPlanSlotKey(opt.courseId, term.year, term.sem)];
-            if (entry?.grade) {
-              groupPlannedGrade = String(entry.grade);
-              plannedGroupCourseId = opt.courseId;
-              courseId = Number(opt.courseId) || courseId;
-              u =
-                entry.units !== undefined && !isNaN(entry.units)
-                  ? entry.units
-                  : opt.units;
-              break;
-            }
-          }
-        }
-      }
-
-      let isNonGpa = isNonGpaCourse(courseId);
-      if (planMode && !group.isCompleted && plannedGroupCourseId) {
-        let entry =
-          planData[getPlanSlotKey(plannedGroupCourseId, term.year, term.sem)];
-        if (typeof entry?.isNonGpa === "boolean") {
-          isNonGpa = entry.isNonGpa;
-        }
-      }
-      if (isNonGpa) {
-        termNonGpaUnits += u;
-      } else {
-        termGpaUnits += u;
-      }
-
-      data.push({
-        kind: "course",
-        code: {
-          code: group.isCompleted
-            ? group.completedWith || ""
-            : group.courses.map((c) => c.course.course_code).join(" OR "),
-          isCompleted: group.isCompleted,
-          isGroup: true,
-        },
-        title: {
-          title: group.isCompleted
-            ? cleanCourseTitle(group.completedTitle || "Group Option met")
-            : "(Choose one)",
-          isCompleted: group.isCompleted,
-          isGroup: true,
-          isOutOfOrder: group.isOutOfOrder,
-          outOfOrderReason: group.outOfOrderReason,
-          termName: group.termName,
-          courseId: group.courseId,
-          termCode: group.termCode,
-          failedTakes: group.failedTakes,
-        },
-        type: groupTypeText,
-        grade: {
-          isCompleted: group.isCompleted,
-          grade: group.grade,
-          plannedGrade: groupPlannedGrade,
-          units: u,
-          isNonGpa,
-        },
-        actions: planMode
-          ? {
-              isActions: true,
-              isCompleted: group.isCompleted,
-              grade: group.grade,
-              units: u,
-              isNonGpa,
-              courseId: plannedGroupCourseId,
-              termCode: group.termCode,
-              failedTakes: group.failedTakes,
-              year: term.year,
-              sem: term.sem,
-              groupCourses: groupCourseOptions,
-            }
-          : undefined,
-      });
-    }
-
-    data.push({
-      kind: "total",
-      title: "Total Units",
-      display:
-        termGpaUnits +
-        (termNonGpaUnits > 0 ? " (" + termNonGpaUnits + ")" : ""),
-    });
-  }
-
-  return data;
-}
-
-function renderCodeCell(cellCode: PlanCodeCell, planMode: boolean) {
-  if (
-    isInteractivePlaceholder(cellCode.isPlaceholder, cellCode.placeholderType)
-  ) {
-    if (cellCode.plannedCourseCode) {
-      if (cellCode.isCompleted) {
-        return div(
-          { class: "damis-plan-code-row" },
-          Icon({
-            icon: "lucide:check",
-            width: "16",
-            height: "16",
-            class: "damis-plan-check-icon",
-          }),
-          span({ class: "damis-text-muted damis-font-semibold" }, cellCode.code)
-        );
-      }
-      return span({ class: "damis-font-bold" }, cellCode.code);
-    }
-    if (!cellCode.isCompleted) {
-      let colorClass = planMode
-        ? "damis-font-bold"
-        : "damis-text-subtle damis-font-bold";
-      return span({ class: colorClass }, cellCode.code);
-    }
-  }
-
-  if (cellCode.isCompleted) {
-    return div(
-      { class: "damis-plan-code-row" },
-      Icon({
-        icon: "lucide:check",
-        width: "16",
-        height: "16",
-        class: "damis-plan-check-icon",
-      }),
-      span({ class: "damis-text-muted" }, cellCode.code)
-    );
-  }
-
-  return span(
-    {
-      class: cellCode.isGroup ? "damis-plan-code-group" : "damis-font-bold",
-    },
-    cellCode.code
+function renderPlaceholderInlineActions(item: ChecklistCourseStandalone) {
+  const indexStr = formatSlotIndex(item.slotIndex);
+  return div(
+    { class: "damis-plan-inline-actions" },
+    button(
+      {
+        class: "damis-select-course-btn damis-plan-link damis-text-primary",
+        "data-year": String(item.cc?.year || ""),
+        "data-sem": String(item.cc?.sem || ""),
+        "data-type": String(item.placeholderType || ""),
+        "data-index": indexStr,
+        "data-planned": String(item.plannedCourseCode || ""),
+      },
+      "Change"
+    ),
+    span({ class: "damis-plan-sep" }, "|"),
+    button(
+      {
+        class: "damis-clear-course-btn damis-plan-link damis-text-danger",
+        "data-year": String(item.cc?.year || ""),
+        "data-sem": String(item.cc?.sem || ""),
+        "data-type": String(item.placeholderType || ""),
+        "data-index": indexStr,
+      },
+      "Clear"
+    )
   );
 }
 
-function renderTitleCell(cellTitle: PlanTitleCell, opts: PlanTableOptions) {
-  const { planMode, showFailedAttempts, ignoredList } = opts;
-  const titleChildren = [];
+function renderCheckCode(code: string, mutedClass = "damis-text-muted") {
+  return div(
+    { class: "damis-plan-code-row" },
+    Icon({
+      icon: "lucide:check",
+      width: "16",
+      height: "16",
+      class: "damis-plan-check-icon",
+    }),
+    span({ class: mutedClass }, code)
+  );
+}
 
-  if (cellTitle.isCompleted) {
-    titleChildren.push(span({ class: "damis-text-subtle" }, cellTitle.title));
+function renderUnitsCell(units: number, isNonGpa: boolean) {
+  let displayVal = isNonGpa ? `(${units})` : String(units);
+  return div({ class: "damis-text-center damis-text-body" }, displayVal);
+}
 
-    if (cellTitle.isPlaceholder && cellTitle.plannedCourseCode) {
-      titleChildren.push(span({ class: "damis-plan-tag" }, " (planned)"));
-    }
+function renderGradeCell(
+  isCompleted: boolean,
+  grade?: string,
+  plannedGrade?: string
+) {
+  let displayVal = "-";
+  if (isCompleted) {
+    displayVal = formatPlanModeGrade(grade || "S");
+  } else if (plannedGrade) {
+    displayVal = formatPlanModeGrade(plannedGrade) + " *";
+  }
 
-    if (cellTitle.isGroup) {
-      titleChildren.push(
-        div({ class: "damis-plan-note" }, "(equivalent group met)")
+  let gradeClass = "damis-text-center damis-text-body";
+  if (isCompleted) {
+    gradeClass = "damis-text-center damis-text-pass damis-font-semibold";
+  } else if (plannedGrade) {
+    gradeClass = "damis-text-center damis-text-warn damis-font-semibold";
+  }
+
+  return div({ class: gradeClass }, displayVal);
+}
+
+function renderFailedTakesList(visibleFailedTakes: FailedTake[]) {
+  const failedItems = visibleFailedTakes.map((take: FailedTake) =>
+    div(
+      { class: "damis-failed-take-item" },
+      span(`Failed take (${take.grade}) in ${take.termName || "N/A"}`)
+    )
+  );
+  return div({ class: "damis-failed-takes-list" }, ...failedItems);
+}
+
+function renderHideGradeButton(
+  courseId: string | number,
+  termCode: string | number,
+  grade: string | undefined,
+  ignoredList: string[],
+  isFailed: boolean
+) {
+  let isHidden = isGradeIgnored(ignoredList, courseId, termCode, grade);
+  let eyeIcon = isHidden ? "mdi:eye" : "mdi:eye-off";
+  let titleText = isFailed
+    ? isHidden
+      ? "Show failed course"
+      : "Hide failed course"
+    : isHidden
+      ? "Show course"
+      : "Hide course from GWA";
+  let iconColor = isHidden ? "damis-text-danger" : "";
+  let slotClass = isFailed
+    ? "damis-plan-action-slot damis-plan-action-slot--failed"
+    : "damis-plan-action-slot";
+
+  return div(
+    { class: slotClass },
+    button(
+      {
+        class: `damis-hide-grade-btn damis-icon-btn ${iconColor}`,
+        "data-course-id": String(courseId),
+        "data-term-code": String(termCode),
+        "data-grade": String(grade || ""),
+        title: titleText,
+      },
+      Icon({
+        icon: eyeIcon,
+        width: "16",
+        height: "16",
+        class: "damis-icon-shrink",
+      })
+    )
+  );
+}
+
+function renderFailedActions(
+  visibleFailedTakes: FailedTake[],
+  ignoredList: string[]
+) {
+  const failedActionNodes = visibleFailedTakes.map((take: FailedTake) => {
+    if (take.courseId && take.termCode) {
+      return renderHideGradeButton(
+        take.courseId,
+        take.termCode,
+        take.grade,
+        ignoredList,
+        true
       );
     }
+    return div({
+      class: "damis-plan-action-slot damis-plan-action-slot--failed",
+    });
+  });
+  return div({ class: "damis-failed-actions-list" }, ...failedActionNodes);
+}
 
-    if (cellTitle.isOutOfOrder) {
+function renderSetGradeButton(params: {
+  currentGrade: string;
+  units: number;
+  isNonGpa: boolean;
+  courseId?: string | number;
+  year?: string | number;
+  sem?: string | number;
+  placeholderType?: string;
+  slotIndex?: number;
+  groupCourses?: GroupCourseOption[];
+}) {
+  let iconColor = params.currentGrade ? "damis-text-warn" : "";
+  return div(
+    { class: "damis-plan-action-slot" },
+    button(
+      {
+        class: `damis-set-planned-grade-btn damis-icon-btn damis-icon-btn--round ${iconColor}`,
+        "data-year": String(params.year || ""),
+        "data-sem": String(params.sem || ""),
+        "data-type": String(params.placeholderType || ""),
+        "data-index": formatSlotIndex(params.slotIndex),
+        "data-course-id": String(params.courseId || ""),
+        "data-grade": params.currentGrade,
+        "data-units": String(params.units),
+        "data-non-gpa": params.isNonGpa ? "true" : "false",
+        "data-group-courses":
+          params.groupCourses && params.groupCourses.length > 0
+            ? JSON.stringify(params.groupCourses)
+            : "",
+        title: params.currentGrade
+          ? `Current planned grade: ${params.currentGrade}`
+          : "Set planned grade",
+        "aria-label": "Set planned grade",
+      },
+      Icon({
+        icon: "mdi:pencil",
+        width: "16",
+        height: "16",
+        class: "damis-icon-shrink",
+      })
+    )
+  );
+}
+
+function resolveStandaloneType(
+  item: ChecklistCourseStandalone,
+  planMode: boolean
+): string {
+  let titleToCheck = item.completedTitle || item.cc?.course?.title || "";
+  if (item.isPlaceholder) {
+    if (item.placeholderType === "GE_ELECTIVE") {
+      return item.isCompleted || item.plannedCourseCode ? "GE Elective" : "";
+    }
+    if (item.placeholderType === "ELECTIVE") {
+      return item.isCompleted || item.plannedCourseCode ? "Elective" : "";
+    }
+    if (item.placeholderType === "MAJOR") {
+      return item.isCompleted || item.plannedCourseCode || !planMode
+        ? "Major"
+        : "";
+    }
+    if (item.placeholderType === "SPECIALIZED") {
+      return item.isCompleted || item.plannedCourseCode || !planMode
+        ? "Specialized"
+        : "";
+    }
+    return "";
+  }
+  if (item.cc && item.cc.sem === "5") {
+    return "Unaccounted";
+  }
+  if (hasGePrefix(titleToCheck)) {
+    return "GE";
+  }
+  return "";
+}
+
+function renderStandaloneRow(
+  item: ChecklistCourseStandalone,
+  planData: PlanDataMap,
+  opts: PlanTableOptions
+) {
+  const {
+    planMode,
+    showFailedAttempts,
+    showGradesInsteadOfUnits,
+    ignoredList,
+  } = opts;
+
+  let u = parseUnits(item.cc?.course?.units, item.gradeUnits);
+  let courseId = item.cc?.course?.course_id || 0;
+  let isNonGpa = isNonGpaCourse(courseId);
+  let slotKey = getPlanSlotKey(
+    item.courseId,
+    item.cc?.year,
+    item.cc?.sem,
+    item.placeholderType,
+    item.slotIndex
+  );
+  let planEntry = planMode && !item.isCompleted ? planData[slotKey] : undefined;
+  if (planEntry?.units !== undefined && !isNaN(planEntry.units)) {
+    u = planEntry.units;
+  }
+  if (typeof planEntry?.isNonGpa === "boolean") {
+    isNonGpa = planEntry.isNonGpa;
+  }
+
+  let codeText = item.completedWith || item.cc.course.course_code;
+  let interactivePlaceholder = isInteractivePlaceholder(
+    item.isPlaceholder,
+    item.placeholderType
+  );
+
+  let codeNode;
+  if (interactivePlaceholder && item.plannedCourseCode) {
+    codeNode = item.isCompleted
+      ? renderCheckCode(codeText, "damis-text-muted damis-font-semibold")
+      : span({ class: "damis-font-bold" }, codeText);
+  } else if (interactivePlaceholder && !item.isCompleted) {
+    let colorClass = planMode
+      ? "damis-font-bold"
+      : "damis-text-subtle damis-font-bold";
+    codeNode = span({ class: colorClass }, codeText);
+  } else if (item.isCompleted) {
+    codeNode = renderCheckCode(codeText);
+  } else {
+    codeNode = span({ class: "damis-font-bold" }, codeText);
+  }
+
+  let cleanTitle = cleanCourseTitle(
+    item.completedTitle || item.cc.course.title
+  );
+  const titleChildren = [];
+  if (item.isCompleted) {
+    titleChildren.push(span({ class: "damis-text-subtle" }, cleanTitle));
+    if (item.isPlaceholder && item.plannedCourseCode) {
+      titleChildren.push(span({ class: "damis-plan-tag" }, " (planned)"));
+    }
+    if (item.isOutOfOrder) {
       titleChildren.push(
         div(
           { class: "damis-plan-note damis-cursor-help" },
-          `Taken ${cellTitle.outOfOrderReason} in ${cellTitle.termName || "N/A"}`
+          `Taken ${item.outOfOrderReason} in ${item.termName || "N/A"}`
         )
       );
     }
-
-    if (cellTitle.isPlaceholder && cellTitle.plannedCourseCode && planMode) {
-      titleChildren.push(renderPlaceholderInlineActions(cellTitle));
+    if (item.isPlaceholder && item.plannedCourseCode && planMode) {
+      titleChildren.push(renderPlaceholderInlineActions(item));
     }
-  } else if (
-    isInteractivePlaceholder(cellTitle.isPlaceholder, cellTitle.placeholderType)
-  ) {
-    if (cellTitle.plannedCourseCode) {
+  } else if (interactivePlaceholder) {
+    if (item.plannedCourseCode) {
       const innerElements = [
         div(
           { class: "damis-plan-code-row" },
-          span({ class: "damis-plan-title-planned" }, cellTitle.title),
+          span({ class: "damis-plan-title-planned" }, cleanTitle),
           span({ class: "damis-plan-tag damis-text-muted" }, "(planned)")
         ),
       ];
       if (planMode) {
-        innerElements.push(renderPlaceholderInlineActions(cellTitle));
+        innerElements.push(renderPlaceholderInlineActions(item));
       }
       titleChildren.push(
         div({ class: "damis-plan-title-col" }, ...innerElements)
       );
     } else if (planMode) {
       let btnText = "Select Course";
-      if (cellTitle.placeholderType === "GE_ELECTIVE") {
+      if (item.placeholderType === "GE_ELECTIVE") {
         btnText = "Select General Education Elective";
-      } else if (cellTitle.placeholderType === "ELECTIVE") {
+      } else if (item.placeholderType === "ELECTIVE") {
         btnText = "Select Elective Course";
-      } else if (cellTitle.placeholderType === "MAJOR") {
+      } else if (item.placeholderType === "MAJOR") {
         btnText = "Select Major Course";
-      } else if (cellTitle.placeholderType === "SPECIALIZED") {
+      } else if (item.placeholderType === "SPECIALIZED") {
         btnText = "Select Specialized Course";
       }
       titleChildren.push(
         button(
           {
             class: "damis-select-course-btn damis-plan-select-btn",
-            "data-year": String(cellTitle.year || ""),
-            "data-sem": String(cellTitle.sem || ""),
-            "data-type": String(cellTitle.placeholderType || ""),
-            "data-index": formatSlotIndex(cellTitle.slotIndex),
+            "data-year": String(item.cc?.year || ""),
+            "data-sem": String(item.cc?.sem || ""),
+            "data-type": String(item.placeholderType || ""),
+            "data-index": formatSlotIndex(item.slotIndex),
             "data-planned": "",
           },
           btnText
@@ -624,215 +438,257 @@ function renderTitleCell(cellTitle: PlanTitleCell, opts: PlanTableOptions) {
       );
     } else {
       titleChildren.push(
-        span({ class: "damis-text-subtle damis-italic" }, cellTitle.title)
+        span({ class: "damis-text-subtle damis-italic" }, cleanTitle)
       );
     }
   } else {
-    titleChildren.push(
-      span(
-        {
-          class: cellTitle.isGroup
-            ? "damis-plan-title-group"
-            : "damis-text-body",
-        },
-        cellTitle.title
-      )
-    );
+    titleChildren.push(span({ class: "damis-text-body" }, cleanTitle));
   }
 
   let visibleFailedTakes = getVisibleFailedTakes(
-    cellTitle.failedTakes,
+    item.failedTakes,
     showFailedAttempts,
     planMode,
     ignoredList
   );
   if (visibleFailedTakes.length > 0) {
-    const failedItems = visibleFailedTakes.map((take: FailedTake) =>
-      div(
-        { class: "damis-failed-take-item" },
-        span(`Failed take (${take.grade}) in ${take.termName || "N/A"}`)
+    titleChildren.push(renderFailedTakesList(visibleFailedTakes));
+  }
+
+  const rowCells = [
+    td({ class: "damis-font-semibold" }, codeNode),
+    td(...titleChildren),
+    td(
+      { class: "damis-text-sm damis-text-secondary" },
+      resolveStandaloneType(item, planMode)
+    ),
+    td({ class: "damis-text-center" }, renderUnitsCell(u, isNonGpa)),
+  ];
+
+  if (showGradesInsteadOfUnits) {
+    rowCells.push(
+      td(
+        { class: "damis-text-center" },
+        renderGradeCell(item.isCompleted, item.grade, item.plannedGrade)
       )
     );
-    titleChildren.push(
-      div({ class: "damis-failed-takes-list" }, ...failedItems)
-    );
   }
 
-  return titleChildren;
-}
-
-function renderUnitsCell(cellGrade: PlanGradeCell) {
-  let displayVal = String(cellGrade.units);
-  if (cellGrade.isNonGpa) {
-    displayVal = "(" + cellGrade.units + ")";
-  }
-  return div({ class: "damis-text-center damis-text-body" }, displayVal);
-}
-
-function renderGradeCell(cellGrade: PlanGradeCell) {
-  let displayVal = "-";
-  if (cellGrade.isCompleted) {
-    displayVal = formatPlanModeGrade(cellGrade.grade || "S");
-  } else if (cellGrade.plannedGrade) {
-    displayVal = formatPlanModeGrade(cellGrade.plannedGrade) + " *";
-  }
-
-  let gradeClass = "damis-text-center damis-text-body";
-  if (cellGrade.isCompleted) {
-    gradeClass = "damis-text-center damis-text-pass damis-font-semibold";
-  } else if (cellGrade.plannedGrade) {
-    gradeClass = "damis-text-center damis-text-warn damis-font-semibold";
-  }
-
-  return div({ class: gradeClass }, displayVal);
-}
-
-function renderActionsCell(
-  cellActions: PlanActionCell | undefined,
-  opts: PlanTableOptions
-) {
-  const { curriculumId, planMode, showFailedAttempts, ignoredList } = opts;
-  let actionsChildren = [];
-
-  if (planMode && cellActions) {
-    if (
-      cellActions.isCompleted &&
-      cellActions.courseId &&
-      cellActions.termCode
-    ) {
-      let isHidden = isGradeIgnored(
-        ignoredList,
-        cellActions.courseId,
-        cellActions.termCode,
-        cellActions.grade
-      );
-      let eyeIcon = isHidden ? "mdi:eye" : "mdi:eye-off";
-      let titleText = isHidden ? "Show course" : "Hide course from GWA";
-      let iconColor = isHidden ? "damis-text-danger" : "";
-
+  if (planMode) {
+    const actionsChildren = [];
+    if (item.isCompleted && item.courseId && item.termCode) {
       actionsChildren.push(
-        div(
-          { class: "damis-plan-action-slot" },
-          button(
-            {
-              class: `damis-hide-grade-btn damis-icon-btn ${iconColor}`,
-              "data-course-id": String(cellActions.courseId || ""),
-              "data-term-code": String(cellActions.termCode || ""),
-              "data-grade": String(cellActions.grade || ""),
-              title: titleText,
-            },
-            Icon({
-              icon: eyeIcon,
-              width: "16",
-              height: "16",
-              class: "damis-icon-shrink",
-            })
-          )
+        renderHideGradeButton(
+          item.courseId,
+          item.termCode,
+          item.grade,
+          ignoredList,
+          false
         )
       );
-    } else if (!cellActions.isPlaceholder || cellActions.plannedCourseCode) {
-      let slotKey = getPlanSlotKey(
-        cellActions.courseId,
-        cellActions.year,
-        cellActions.sem,
-        cellActions.placeholderType,
-        cellActions.slotIndex
-      );
-      let currentGrade = getPlanData(curriculumId)[slotKey]?.grade || "";
-      let iconColor = currentGrade ? "damis-text-warn" : "";
-
+    } else if (!item.isPlaceholder || item.plannedCourseCode) {
       actionsChildren.push(
-        div(
-          { class: "damis-plan-action-slot" },
-          button(
-            {
-              class: `damis-set-planned-grade-btn damis-icon-btn damis-icon-btn--round ${iconColor}`,
-              "data-year": String(cellActions.year || ""),
-              "data-sem": String(cellActions.sem || ""),
-              "data-type": String(cellActions.placeholderType || ""),
-              "data-index": formatSlotIndex(cellActions.slotIndex),
-              "data-course-id": String(cellActions.courseId || ""),
-              "data-grade": currentGrade,
-              "data-units":
-                cellActions.units != null ? String(cellActions.units) : "",
-              "data-non-gpa": cellActions.isNonGpa ? "true" : "false",
-              "data-group-courses":
-                cellActions.groupCourses && cellActions.groupCourses.length > 0
-                  ? JSON.stringify(cellActions.groupCourses)
-                  : "",
-              title: currentGrade
-                ? `Current planned grade: ${currentGrade}`
-                : "Set planned grade",
-              "aria-label": "Set planned grade",
-            },
-            Icon({
-              icon: "mdi:pencil",
-              width: "16",
-              height: "16",
-              class: "damis-icon-shrink",
-            })
-          )
-        )
+        renderSetGradeButton({
+          currentGrade: planEntry?.grade || "",
+          units: u,
+          isNonGpa,
+          courseId: item.courseId,
+          year: item.cc?.year,
+          sem: item.cc?.sem,
+          placeholderType: item.placeholderType,
+          slotIndex: item.slotIndex,
+        })
       );
     } else {
       actionsChildren.push(div({ class: "damis-plan-action-slot" }));
     }
 
-    let visibleFailedTakes = getVisibleFailedTakes(
-      cellActions.failedTakes,
-      showFailedAttempts,
-      planMode,
-      ignoredList
-    );
-
     if (visibleFailedTakes.length > 0) {
-      const failedActionNodes = visibleFailedTakes.map((take: FailedTake) => {
-        if (take.courseId && take.termCode) {
-          let isHidden = isGradeIgnored(
-            ignoredList,
-            take.courseId,
-            take.termCode,
-            take.grade
-          );
-          let titleText = isHidden
-            ? "Show failed course"
-            : "Hide failed course";
-          let iconColor = isHidden ? "damis-text-danger" : "";
-          let eyeIcon = isHidden ? "mdi:eye" : "mdi:eye-off";
-
-          return div(
-            {
-              class: "damis-plan-action-slot damis-plan-action-slot--failed",
-            },
-            button(
-              {
-                class: `damis-hide-grade-btn damis-icon-btn ${iconColor}`,
-                "data-course-id": String(take.courseId),
-                "data-term-code": String(take.termCode),
-                "data-grade": String(take.grade),
-                title: titleText,
-              },
-              Icon({
-                icon: eyeIcon,
-                width: "16",
-                height: "16",
-                class: "damis-icon-shrink",
-              })
-            )
-          );
-        }
-        return div({
-          class: "damis-plan-action-slot damis-plan-action-slot--failed",
-        });
-      });
-
       actionsChildren.push(
-        div({ class: "damis-failed-actions-list" }, ...failedActionNodes)
+        renderFailedActions(visibleFailedTakes, ignoredList)
       );
+    }
+
+    rowCells.push(
+      td(
+        { class: "damis-text-center" },
+        div({ class: "damis-actions-col" }, ...actionsChildren)
+      )
+    );
+  }
+
+  return { trNode: tr(...rowCells), units: u, isNonGpa };
+}
+
+function renderGroupRow(
+  group: ChecklistCourseGroup,
+  term: ChecklistTermGroup,
+  planData: PlanDataMap,
+  opts: PlanTableOptions
+) {
+  const {
+    planMode,
+    showFailedAttempts,
+    showGradesInsteadOfUnits,
+    ignoredList,
+  } = opts;
+
+  let groupTitleToCheck = group.completedTitle || "";
+  if (!groupTitleToCheck && group.courses && group.courses.length > 0) {
+    for (let c of group.courses) {
+      if (c.course?.title && hasGePrefix(c.course.title)) {
+        groupTitleToCheck = c.course.title;
+        break;
+      }
+    }
+  }
+  let groupTypeText = hasGePrefix(groupTitleToCheck) ? "GE" : "";
+
+  let u = parseUnits(
+    group.courses && group.courses[0]?.course?.units,
+    group.gradeUnits ?? undefined
+  );
+  let courseId = group.isCompleted
+    ? group.completedCourseId
+    : group.courses[0]?.course?.course_id || 0;
+
+  let groupPlannedGrade: string | undefined = undefined;
+  let plannedGroupCourseId: string | number | undefined = group.courseId;
+  let groupCourseOptions: GroupCourseOption[] = [];
+  if (!group.isCompleted && group.courses && group.courses.length > 0) {
+    groupCourseOptions = group.courses.map((c) => {
+      let cId = c.course?.course_id || c.course_id || 0;
+      return {
+        courseId: cId,
+        code: c.course?.course_code || "Unknown",
+        title: cleanCourseTitle(c.course?.title || ""),
+        units: parseUnits(c.course?.units, 3),
+        isNonGpa: isNonGpaCourse(cId),
+      };
+    });
+    if (planMode) {
+      for (const opt of groupCourseOptions) {
+        let entry = planData[getPlanSlotKey(opt.courseId, term.year, term.sem)];
+        if (entry?.grade) {
+          groupPlannedGrade = String(entry.grade);
+          plannedGroupCourseId = opt.courseId;
+          courseId = Number(opt.courseId) || courseId;
+          u =
+            entry.units !== undefined && !isNaN(entry.units)
+              ? entry.units
+              : opt.units;
+          break;
+        }
+      }
     }
   }
 
-  return actionsChildren;
+  let isNonGpa = isNonGpaCourse(courseId);
+  if (planMode && !group.isCompleted && plannedGroupCourseId) {
+    let entry =
+      planData[getPlanSlotKey(plannedGroupCourseId, term.year, term.sem)];
+    if (typeof entry?.isNonGpa === "boolean") {
+      isNonGpa = entry.isNonGpa;
+    }
+  }
+
+  let codeText = group.isCompleted
+    ? group.completedWith || ""
+    : group.courses.map((c) => c.course.course_code).join(" OR ");
+  let codeNode = group.isCompleted
+    ? renderCheckCode(codeText)
+    : span({ class: "damis-plan-code-group" }, codeText);
+
+  const titleChildren = [];
+  if (group.isCompleted) {
+    titleChildren.push(
+      span(
+        { class: "damis-text-subtle" },
+        cleanCourseTitle(group.completedTitle || "Group Option met")
+      ),
+      div({ class: "damis-plan-note" }, "(equivalent group met)")
+    );
+    if (group.isOutOfOrder) {
+      titleChildren.push(
+        div(
+          { class: "damis-plan-note damis-cursor-help" },
+          `Taken ${group.outOfOrderReason} in ${group.termName || "N/A"}`
+        )
+      );
+    }
+  } else {
+    titleChildren.push(
+      span({ class: "damis-plan-title-group" }, "(Choose one)")
+    );
+  }
+
+  let visibleFailedTakes = getVisibleFailedTakes(
+    group.failedTakes,
+    showFailedAttempts,
+    planMode,
+    ignoredList
+  );
+  if (visibleFailedTakes.length > 0) {
+    titleChildren.push(renderFailedTakesList(visibleFailedTakes));
+  }
+
+  const rowCells = [
+    td({ class: "damis-font-semibold" }, codeNode),
+    td(...titleChildren),
+    td({ class: "damis-text-sm damis-text-secondary" }, groupTypeText),
+    td({ class: "damis-text-center" }, renderUnitsCell(u, isNonGpa)),
+  ];
+
+  if (showGradesInsteadOfUnits) {
+    rowCells.push(
+      td(
+        { class: "damis-text-center" },
+        renderGradeCell(group.isCompleted, group.grade, groupPlannedGrade)
+      )
+    );
+  }
+
+  if (planMode) {
+    const actionsChildren = [];
+    if (group.isCompleted && group.courseId && group.termCode) {
+      actionsChildren.push(
+        renderHideGradeButton(
+          group.courseId,
+          group.termCode,
+          group.grade,
+          ignoredList,
+          false
+        )
+      );
+    } else {
+      actionsChildren.push(
+        renderSetGradeButton({
+          currentGrade: groupPlannedGrade || "",
+          units: u,
+          isNonGpa,
+          courseId: plannedGroupCourseId,
+          year: term.year,
+          sem: term.sem,
+          groupCourses: groupCourseOptions,
+        })
+      );
+    }
+
+    if (visibleFailedTakes.length > 0) {
+      actionsChildren.push(
+        renderFailedActions(visibleFailedTakes, ignoredList)
+      );
+    }
+
+    rowCells.push(
+      td(
+        { class: "damis-text-center" },
+        div({ class: "damis-actions-col" }, ...actionsChildren)
+      )
+    );
+  }
+
+  return { trNode: tr(...rowCells), units: u, isNonGpa };
 }
 
 /**
@@ -898,65 +754,76 @@ export function renderPlanTable(
     return;
   }
 
-  let data = buildPlanRows(filteredTerms, opts);
+  const planData = planMode ? getPlanData(opts.curriculumId) : {};
+  const colspan = 4 + (showGradesInsteadOfUnits ? 1 : 0) + (planMode ? 1 : 0);
   const tableRowNodes = [];
 
-  for (let row of data) {
-    if (row.kind === "header") {
-      let colspan = 4 + (showGradesInsteadOfUnits ? 1 : 0) + (planMode ? 1 : 0);
-      tableRowNodes.push(
-        tr(
-          { class: "damis-table-header-row" },
-          td(
-            { colspan: String(colspan) },
-            `${row.yearText || ""} \u00A0\u2013\u00A0 ${row.semText || ""}`
-          )
-        )
-      );
-      continue;
+  for (let term of filteredTerms) {
+    let yearLabel = Number(term.year) > 0 ? `Year ${term.year}` : "N/A";
+    let semLabel = "Unaccounted";
+    if (term.sem === "1") {
+      semLabel = "First Semester";
+    } else if (term.sem === "2") {
+      semLabel = "Second Semester";
+    } else if (term.sem === "3") {
+      semLabel = "Midyear";
     }
 
-    if (row.kind === "total") {
-      const totalCells = [
-        td({ colspan: "3" }, row.title || ""),
-        td({ class: "damis-text-center" }, row.display || ""),
-      ];
-      if (showGradesInsteadOfUnits) {
-        totalCells.push(td());
-      }
-      if (planMode) {
-        totalCells.push(td());
-      }
-      tableRowNodes.push(tr({ class: "damis-table-total-row" }, ...totalCells));
-      continue;
-    }
-
-    const rowCells = [
-      td({ class: "damis-font-semibold" }, renderCodeCell(row.code, planMode)),
-      td(...renderTitleCell(row.title, opts)),
-      td({ class: "damis-text-sm damis-text-secondary" }, row.type || ""),
-      td({ class: "damis-text-center" }, renderUnitsCell(row.grade)),
-    ];
-
-    if (showGradesInsteadOfUnits) {
-      rowCells.push(
-        td({ class: "damis-text-center" }, renderGradeCell(row.grade))
-      );
-    }
-
-    if (planMode) {
-      rowCells.push(
+    tableRowNodes.push(
+      tr(
+        { class: "damis-table-header-row" },
         td(
-          { class: "damis-text-center" },
-          div(
-            { class: "damis-actions-col" },
-            ...renderActionsCell(row.actions, opts)
-          )
+          { colspan: String(colspan) },
+          `${yearLabel} \u00A0\u2013\u00A0 ${semLabel}`
         )
+      )
+    );
+
+    let termGpaUnits = 0;
+    let termNonGpaUnits = 0;
+
+    for (let item of term.standalone) {
+      let { trNode, units, isNonGpa } = renderStandaloneRow(
+        item,
+        planData,
+        opts
       );
+      if (isNonGpa) {
+        termNonGpaUnits += units;
+      } else {
+        termGpaUnits += units;
+      }
+      tableRowNodes.push(trNode);
     }
 
-    tableRowNodes.push(tr(...rowCells));
+    for (let groupId in term.groups) {
+      let { trNode, units, isNonGpa } = renderGroupRow(
+        term.groups[groupId],
+        term,
+        planData,
+        opts
+      );
+      if (isNonGpa) {
+        termNonGpaUnits += units;
+      } else {
+        termGpaUnits += units;
+      }
+      tableRowNodes.push(trNode);
+    }
+
+    let totalDisplay =
+      termGpaUnits + (termNonGpaUnits > 0 ? " (" + termNonGpaUnits + ")" : "");
+    const totalCells = [
+      td({ colspan: "3" }, "Total Units"),
+      td({ class: "damis-text-center" }, totalDisplay),
+    ];
+    if (showGradesInsteadOfUnits) {
+      totalCells.push(td());
+    }
+    if (planMode) {
+      totalCells.push(td());
+    }
+    tableRowNodes.push(tr({ class: "damis-table-total-row" }, ...totalCells));
   }
 
   const theadThs = [
