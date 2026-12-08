@@ -6,7 +6,10 @@
 import { getValSilent, setVal, removeVal } from "#core/globals.js";
 import { cleanCourseTitle } from "#core/course_utils.js";
 import { openModal } from "#core/modals.js";
-import { getPlannedGradeBaseKey } from "./plan_storage.js";
+import {
+  getPlannedGradeBaseKey,
+  getPlannedUnitsBaseKey,
+} from "./plan_storage.js";
 import van from "vanjs-core";
 import type {
   CourseCatalogItem,
@@ -17,12 +20,13 @@ import type {
 const { div, label, select, option, button, input, span } = van.tags;
 
 export interface OpenGradeModalOptions {
-  year?: string | number;
-  sem?: string | number;
-  type?: string;
-  index?: string | number;
-  courseId?: string | number;
+  year?: string | number | null;
+  sem?: string | number | null;
+  type?: string | null;
+  index?: string | number | null;
+  courseId?: string | number | null;
   currentGrade?: string;
+  defaultUnits?: string | number | null;
   selectedCurriculum?: Curriculum | null;
   onSave?: (grade?: string) => void;
 }
@@ -40,6 +44,7 @@ export function openGradeModal({
   index,
   courseId,
   currentGrade,
+  defaultUnits,
   selectedCurriculum,
   onSave,
 }: OpenGradeModalOptions) {
@@ -74,14 +79,52 @@ export function openGradeModal({
     })
   );
 
+  let curriculumId = selectedCurriculum?.curriculum_id || 0;
+  let unitsKey = getPlannedUnitsBaseKey(
+    curriculumId,
+    courseId,
+    year,
+    sem,
+    type,
+    index
+  );
+  let savedUnits = getValSilent(unitsKey);
+  let unitsPlaceholder =
+    defaultUnits != null && String(defaultUnits) !== ""
+      ? `${defaultUnits}`
+      : "N/A";
+
+  const unitsInput = input({
+    type: "number",
+    id: "damis-grade-modal-units",
+    class: "damis-form-control",
+    step: "0.5",
+    min: "0",
+    placeholder: unitsPlaceholder,
+    value: savedUnits != null ? String(savedUnits) : "",
+  });
+
   const bodyNode = div(
-    label(
-      {
-        class: "damis-form-label",
-      },
-      "Select Grade Value"
+    { class: "damis-modal-fields" },
+    div(
+      label(
+        {
+          class: "damis-form-label",
+        },
+        "Select Grade Value"
+      ),
+      selectNode
     ),
-    selectNode
+    div(
+      label(
+        {
+          class: "damis-form-label",
+          for: "damis-grade-modal-units",
+        },
+        "Units Override (optional)"
+      ),
+      unitsInput
+    )
   );
 
   const cancelBtn = button(
@@ -112,7 +155,6 @@ export function openGradeModal({
 
       saveBtn.addEventListener("click", function () {
         let gradeVal = selectNode.value;
-        let curriculumId = selectedCurriculum?.curriculum_id || 0;
         let gradeKey = getPlannedGradeBaseKey(
           curriculumId,
           courseId,
@@ -125,6 +167,13 @@ export function openGradeModal({
           setVal(gradeKey, gradeVal);
         } else {
           removeVal(gradeKey);
+        }
+        let rawUnits = unitsInput.value.trim();
+        let parsedUnits = parseFloat(rawUnits);
+        if (rawUnits !== "" && !isNaN(parsedUnits) && parsedUnits >= 0) {
+          setVal(unitsKey, parsedUnits);
+        } else {
+          removeVal(unitsKey);
         }
         if (onSave) {
           onSave();

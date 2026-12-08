@@ -651,14 +651,24 @@ export function prepareGradesData(
         let courseCode = entry.value;
         if (courseCode && customGrade && String(customGrade).trim() !== "") {
           let courseMeta = resolveCourseMeta(String(courseCode), null);
+          let customUnits = getValSilent(
+            `planned_units_${curriculumId}_${suffix}`
+          );
+          let parsedCustomUnits = parseFloat(String(customUnits));
+          let resolvedUnits =
+            customUnits != null &&
+            String(customUnits) !== "" &&
+            !isNaN(parsedCustomUnits)
+              ? parsedCustomUnits
+              : courseMeta.units;
           plannedCourses.push({
             course_id: ("planned_" + suffix) as unknown as number,
-            unit_taken: String(courseMeta.units),
+            unit_taken: String(resolvedUnits),
             grade: String(customGrade).trim(),
             course: {
               course_code: courseMeta.courseCode,
               title: courseMeta.title,
-              units: courseMeta.units,
+              units: resolvedUnits,
             },
           });
         }
@@ -667,20 +677,29 @@ export function prepareGradesData(
 
     for (const entry of allEntries) {
       if (entry.key && entry.key.startsWith(plannedGradeCoursePrefix)) {
-        let courseId = entry.key
-          .replace(plannedGradeCoursePrefix, "")
-          .split("_")[0];
+        let suffix = entry.key.replace(plannedGradeCoursePrefix, "");
+        let courseId = suffix.split("_")[0];
         let customGrade = entry.value;
         if (customGrade && String(customGrade).trim() !== "") {
           let courseMeta = resolveCourseMeta("", courseId);
+          let customUnits = getValSilent(
+            `planned_units_${curriculumId}_course_${suffix}`
+          );
+          let parsedCustomUnits = parseFloat(String(customUnits));
+          let resolvedUnits =
+            customUnits != null &&
+            String(customUnits) !== "" &&
+            !isNaN(parsedCustomUnits)
+              ? parsedCustomUnits
+              : courseMeta.units;
           plannedCourses.push({
             course_id: courseId as unknown as number,
-            unit_taken: String(courseMeta.units),
+            unit_taken: String(resolvedUnits),
             grade: String(customGrade).trim(),
             course: {
               course_code: courseMeta.courseCode,
               title: courseMeta.title,
-              units: courseMeta.units,
+              units: resolvedUnits,
             },
           });
         }

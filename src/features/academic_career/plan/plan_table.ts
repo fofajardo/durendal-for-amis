@@ -12,6 +12,7 @@ import { groupChecklistCourses } from "./curriculum_checklist.js";
 import {
   formatPlanModeGrade,
   getPlannedGradeBaseKey,
+  getPlannedUnitsBaseKey,
   isGradeIgnored,
 } from "./plan_storage.js";
 import { Icon } from "#core/ui.js";
@@ -81,6 +82,7 @@ interface PlanActionCell {
   isActions: true;
   isCompleted: boolean;
   grade?: string;
+  units?: number;
   courseId?: string | number;
   termCode?: string | number;
   failedTakes?: FailedTake[];
@@ -267,6 +269,25 @@ function buildPlanRows(
       }
 
       let u = parseUnits(item.cc?.course?.units, item.gradeUnits);
+      if (planMode && !item.isCompleted) {
+        let unitsOverrideKey = getPlannedUnitsBaseKey(
+          opts.curriculumId,
+          item.courseId,
+          item.cc?.year,
+          item.cc?.sem,
+          item.placeholderType,
+          item.slotIndex
+        );
+        let unitsOverride = getValSilent(unitsOverrideKey);
+        let parsedOverride = parseFloat(String(unitsOverride));
+        if (
+          unitsOverride != null &&
+          String(unitsOverride) !== "" &&
+          !isNaN(parsedOverride)
+        ) {
+          u = parsedOverride;
+        }
+      }
       let courseId = item.cc?.course?.course_id || 0;
       let isNonGpa = isNonGpaCourse(courseId);
       if (isNonGpa) {
@@ -326,6 +347,7 @@ function buildPlanRows(
               isActions: true,
               isCompleted: item.isCompleted,
               grade: item.grade,
+              units: u,
               courseId: item.courseId,
               termCode: item.termCode,
               failedTakes: item.failedTakes,
@@ -682,6 +704,8 @@ function renderActionsCell(
               "data-index": formatSlotIndex(cellActions.slotIndex),
               "data-course-id": String(cellActions.courseId || ""),
               "data-grade": currentGrade,
+              "data-units":
+                cellActions.units != null ? String(cellActions.units) : "",
               title: currentGrade
                 ? `Current planned grade: ${currentGrade}`
                 : "Set planned grade",

@@ -176,6 +176,7 @@ export function renderPlanTab(
         index: gradeBtn.getAttribute("data-index"),
         courseId: gradeBtn.getAttribute("data-course-id"),
         currentGrade: gradeBtn.getAttribute("data-grade") || "",
+        defaultUnits: gradeBtn.getAttribute("data-units"),
         selectedCurriculum,
         onSave: refreshAcademicCareer,
       });

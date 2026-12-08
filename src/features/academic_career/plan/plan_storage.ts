@@ -69,6 +69,26 @@ export function getPlannedGradeBaseKey(
 }
 
 /**
+ * Builds the storage key for a planned units override, mirroring `getPlannedGradeBaseKey`.
+ */
+export function getPlannedUnitsBaseKey(
+  curriculumId: string | number,
+  courseId: string | number | null | undefined,
+  year?: string | number | null,
+  sem?: string | number | null,
+  type?: string | null,
+  index?: string | number | null
+): string {
+  if (courseId && String(courseId).trim() !== "") {
+    if (year != null && year !== "" && sem != null && sem !== "") {
+      return `planned_units_${curriculumId}_course_${courseId}_${year}_${sem}`;
+    }
+    return `planned_units_${curriculumId}_course_${courseId}`;
+  }
+  return `planned_units_${curriculumId}_${year}_${sem}_${type}_${index}`;
+}
+
+/**
  * Removes a planned grade entry and any associated attempt-history keys from storage.
  */
 export function clearPlannedGrade(baseKey: string): void {
@@ -112,9 +132,13 @@ export function clearPlannedCourse(
   clearPlannedGrade(
     getPlannedGradeBaseKey(curriculumId, "", year, sem, type, index)
   );
+  removeVal(getPlannedUnitsBaseKey(curriculumId, "", year, sem, type, index));
   if (courseId && String(courseId).trim() !== "") {
     clearPlannedGrade(
       getPlannedGradeBaseKey(curriculumId, courseId, year, sem, type, index)
+    );
+    removeVal(
+      getPlannedUnitsBaseKey(curriculumId, courseId, year, sem, type, index)
     );
   }
 }
@@ -127,6 +151,7 @@ export function resetPlanData(curriculumId: string | number): void {
   let keysToRemove: string[] = [];
   let plannedCoursePrefix = `planned_course_${curriculumId}_`;
   let plannedGradePrefix = `planned_grade_${curriculumId}_`;
+  let plannedUnitsPrefix = `planned_units_${curriculumId}_`;
   let ignoredPrefix = `ignored_grades_${curriculumId}`;
 
   const allEntries = getAllEntries();
@@ -144,7 +169,8 @@ export function resetPlanData(curriculumId: string | number): void {
       key === "test_grades_dataset" ||
       key === ignoredPrefix ||
       key.startsWith(plannedCoursePrefix) ||
-      key.startsWith(plannedGradePrefix)
+      key.startsWith(plannedGradePrefix) ||
+      key.startsWith(plannedUnitsPrefix)
     ) {
       keysToRemove.push(key);
     }
