@@ -18,7 +18,7 @@ import { renderAboutSection } from "./about_section.js";
 import { renderSettingsGroups } from "./settings_row.js";
 import { Icon } from "#core/ui.js";
 
-const { div, h1, h2, button, span, pre, p } = van.tags;
+const { div, h1, h2, button, span, pre, p, details, summary } = van.tags;
 
 const SETTINGS_GROUPS = [
   {
@@ -177,12 +177,21 @@ function renderSettingsPage(pageEl: HTMLElement) {
       ),
       div(
         { class: "damis-card", style: "margin-top: 1rem; padding: 1.25rem;" },
-        pre(
-          {
-            style:
-              "margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5; color: #374151; white-space: pre-wrap; word-break: break-word;",
-          },
-          licenseText
+        details(
+          summary(
+            {
+              style:
+                "cursor: pointer; font-weight: 500; font-size: 0.875rem; color: #374151; user-select: none;",
+            },
+            "View full text"
+          ),
+          pre(
+            {
+              style:
+                "margin: 1rem 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5; color: #374151; white-space: pre-wrap; word-break: break-word;",
+            },
+            licenseText
+          )
         )
       )
     );
