@@ -6,7 +6,7 @@
 
 Durendal for AMIS is an open-source browser extension that adds quality-of-life tools, layout fixes, and academic planning utilities to AMIS. All processing happens locally in your browser.
 
-This project is unofficial and is not affiliated with the University of the Philippines or the UP Los Baños DX AMIS Team.
+**This project is unofficial and is not affiliated with the University of the Philippines or the UP Los Baños DX AMIS Team.**
 
 ## Features
 
@@ -18,7 +18,8 @@ This project is unofficial and is not affiliated with the University of the Phil
 - Term-by-term grade tables with per-term GWA, unit totals, course type tags, and export to CSV, JSON, or printable PDF
 - Cumulative GWA breakdown, graded vs. non-GPA unit totals, and Latin honors standing
 
-> Note: Plan Mode and the curriculum checklist have only been extensively tested against the BS Computer Science curriculum. If something looks off for your curriculum, please file an issue. Unit counts for some courses are also known to be incorrect due to the data encoded in AMIS. While we have no control over that, you can override the number of units in Plan Mode.
+> [!NOTE]
+> Plan Mode and the curriculum checklist have only been extensively tested against the BS Computer Science curriculum. If something looks off for your curriculum, please file an issue. Unit counts for some courses are also known to be incorrect due to the data encoded in AMIS. While we have no control over that, you can override the number of units in Plan Mode.
 
 ### Calendar
 
