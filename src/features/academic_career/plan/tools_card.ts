@@ -103,7 +103,7 @@ export function renderToolsCard(
     ),
     toolCheckbox(
       "damis-show-grades-checkbox",
-      "Show grades instead of units",
+      "Show grades",
       opts.showGradesInsteadOfUnits
     ),
   ];

@@ -436,15 +436,13 @@ function buildPlanRows(
       });
     }
 
-    if (!showGradesInsteadOfUnits) {
-      data.push({
-        kind: "total",
-        title: "Total Units",
-        display:
-          termGpaUnits +
-          (termNonGpaUnits > 0 ? " (" + termNonGpaUnits + ")" : ""),
-      });
-    }
+    data.push({
+      kind: "total",
+      title: "Total Units",
+      display:
+        termGpaUnits +
+        (termNonGpaUnits > 0 ? " (" + termNonGpaUnits + ")" : ""),
+    });
   }
 
   return data;
@@ -607,24 +605,20 @@ function renderTitleCell(cellTitle: PlanTitleCell, opts: PlanTableOptions) {
   return titleChildren;
 }
 
-function renderGradeCell(
-  cellGrade: PlanGradeCell,
-  showGradesInsteadOfUnits: boolean
-) {
-  let displayVal = "";
-  if (showGradesInsteadOfUnits) {
-    if (cellGrade.isCompleted) {
-      displayVal = formatPlanModeGrade(cellGrade.grade || "S");
-    } else if (cellGrade.plannedGrade) {
-      displayVal = formatPlanModeGrade(cellGrade.plannedGrade) + " *";
-    } else {
-      displayVal = "-";
-    }
-  } else {
-    displayVal = String(cellGrade.units);
-    if (cellGrade.isNonGpa) {
-      displayVal = "(" + cellGrade.units + ")";
-    }
+function renderUnitsCell(cellGrade: PlanGradeCell) {
+  let displayVal = String(cellGrade.units);
+  if (cellGrade.isNonGpa) {
+    displayVal = "(" + cellGrade.units + ")";
+  }
+  return div({ class: "damis-text-center damis-text-body" }, displayVal);
+}
+
+function renderGradeCell(cellGrade: PlanGradeCell) {
+  let displayVal = "-";
+  if (cellGrade.isCompleted) {
+    displayVal = formatPlanModeGrade(cellGrade.grade || "S");
+  } else if (cellGrade.plannedGrade) {
+    displayVal = formatPlanModeGrade(cellGrade.plannedGrade) + " *";
   }
 
   let gradeClass = "damis-text-center damis-text-body";
@@ -849,7 +843,7 @@ export function renderPlanTable(
 
   for (let row of data) {
     if (row.kind === "header") {
-      let colspan = planMode ? 5 : 4;
+      let colspan = 4 + (showGradesInsteadOfUnits ? 1 : 0) + (planMode ? 1 : 0);
       tableRowNodes.push(
         tr(
           { class: "damis-table-header-row" },
@@ -867,6 +861,9 @@ export function renderPlanTable(
         td({ colspan: "3" }, row.title || ""),
         td({ class: "damis-text-center" }, row.display || ""),
       ];
+      if (showGradesInsteadOfUnits) {
+        totalCells.push(td());
+      }
       if (planMode) {
         totalCells.push(td());
       }
@@ -878,11 +875,14 @@ export function renderPlanTable(
       td({ class: "damis-font-semibold" }, renderCodeCell(row.code, planMode)),
       td(...renderTitleCell(row.title, opts)),
       td({ class: "damis-text-sm damis-text-secondary" }, row.type || ""),
-      td(
-        { class: "damis-text-center" },
-        renderGradeCell(row.grade, showGradesInsteadOfUnits)
-      ),
+      td({ class: "damis-text-center" }, renderUnitsCell(row.grade)),
     ];
+
+    if (showGradesInsteadOfUnits) {
+      rowCells.push(
+        td({ class: "damis-text-center" }, renderGradeCell(row.grade))
+      );
+    }
 
     if (planMode) {
       rowCells.push(
@@ -903,11 +903,13 @@ export function renderPlanTable(
     th({ style: "width: 160px;" }, "Course Code"),
     th("Title"),
     th({ style: "width: 130px;" }, "Type"),
-    th(
-      { class: "damis-text-center", style: "width: 100px;" },
-      showGradesInsteadOfUnits ? "Grade" : "Units"
-    ),
+    th({ class: "damis-text-center", style: "width: 100px;" }, "Units"),
   ];
+  if (showGradesInsteadOfUnits) {
+    theadThs.push(
+      th({ class: "damis-text-center", style: "width: 100px;" }, "Grade")
+    );
+  }
   if (planMode) {
     theadThs.push(
       th({ class: "damis-text-center", style: "width: 90px;" }, "Actions")
