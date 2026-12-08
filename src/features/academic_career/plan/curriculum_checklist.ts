@@ -176,6 +176,7 @@ export function getCurriculumChecklist(
     shouldApplyHiding,
     ignoredList
   );
+  const planData = planMode ? getPlanData(curriculumId) : {};
 
   // Keep only non-placeholder required courses scheduled for valid years/semesters
   let specificRequiredCourses: CurriculumCourseItem[] = [];
@@ -365,18 +366,22 @@ export function getCurriculumChecklist(
         });
       } else {
         for (const cc of groupCourses) {
+          let cId = cc.course?.course_id || cc.course_id;
+          let plannedGrade = planMode
+            ? planData[getPlanSlotKey(cId, cc.year, cc.sem)]?.grade
+            : undefined;
           checklist.push({
             cc: cc,
             isCompleted: false,
             completedWith: undefined,
-            grade: undefined,
+            grade: plannedGrade || undefined,
+            plannedGrade: plannedGrade || undefined,
+            courseId: cId,
           });
         }
       }
     }
   }
-
-  const planData = planMode ? getPlanData(curriculumId) : {};
 
   for (const cc of unmatchedSpecificRequired) {
     let courseId = cc.course?.course_id || cc.course_id;
@@ -1096,6 +1101,10 @@ export function groupChecklistCourses(
         g.outOfOrderReason = item.outOfOrderReason;
         g.gradeUnits = item.gradeUnits;
         g.courseId = item.courseId;
+        if (item.plannedGrade) {
+          g.plannedGrade = item.plannedGrade;
+          g.plannedCourseId = item.courseId;
+        }
       }
 
       if (item.failedTakes && item.failedTakes.length > 0) {

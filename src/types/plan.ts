@@ -57,6 +57,8 @@ export interface ChecklistCourseGroup {
   completedWith?: string | null;
   completedTitle?: string | null;
   grade?: string | null;
+  plannedGrade?: string | null;
+  plannedCourseId?: number | string | null;
   termCode?: string | number | null;
   termName?: string | null;
   isOutOfOrder?: boolean;

@@ -134,7 +134,12 @@ export function updateHonorsCalculator({
     }
     for (let groupId in term.groups) {
       let group = term.groups[groupId];
-      if (!group.isCompleted && group.courses && group.courses.length > 0) {
+      if (
+        !group.isCompleted &&
+        !group.plannedGrade &&
+        group.courses &&
+        group.courses.length > 0
+      ) {
         let firstCourse = group.courses[0];
         let u = parseUnits(firstCourse.course?.units, group.gradeUnits);
         let courseId =

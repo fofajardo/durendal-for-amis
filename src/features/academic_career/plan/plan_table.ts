@@ -534,8 +534,9 @@ function renderGroupRow(
     ? group.completedCourseId
     : group.courses[0]?.course?.course_id || 0;
 
-  let groupPlannedGrade: string | undefined = undefined;
-  let plannedGroupCourseId: string | number | undefined = group.courseId;
+  let groupPlannedGrade = group.plannedGrade || undefined;
+  let plannedGroupCourseId: string | number | undefined =
+    group.plannedCourseId ?? group.courseId ?? undefined;
   let groupCourseOptions: GroupCourseOption[] = [];
   if (!group.isCompleted && group.courses && group.courses.length > 0) {
     groupCourseOptions = group.courses.map((c) => {
@@ -548,19 +549,18 @@ function renderGroupRow(
         isNonGpa: isNonGpaCourse(cId),
       };
     });
-    if (planMode) {
-      for (const opt of groupCourseOptions) {
-        let entry = planData[getPlanSlotKey(opt.courseId, term.year, term.sem)];
-        if (entry?.grade) {
-          groupPlannedGrade = String(entry.grade);
-          plannedGroupCourseId = opt.courseId;
-          courseId = Number(opt.courseId) || courseId;
-          u =
-            entry.units !== undefined && !isNaN(entry.units)
-              ? entry.units
-              : opt.units;
-          break;
-        }
+    if (planMode && plannedGroupCourseId) {
+      let matchedOpt = groupCourseOptions.find(
+        (o) => String(o.courseId) === String(plannedGroupCourseId)
+      );
+      let entry =
+        planData[getPlanSlotKey(plannedGroupCourseId, term.year, term.sem)];
+      if (matchedOpt) {
+        courseId = Number(matchedOpt.courseId) || courseId;
+        u =
+          entry?.units !== undefined && !isNaN(entry.units)
+            ? entry.units
+            : matchedOpt.units;
       }
     }
   }
