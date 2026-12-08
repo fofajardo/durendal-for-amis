@@ -6,6 +6,37 @@ import van from "vanjs-core";
 
 const { dialog: vanDialog, div, h2, button, p } = van.tags;
 
+function animateCloseDialog(dialog: HTMLDialogElement, onDone?: () => void) {
+  if (dialog.classList.contains("damis-dialog--closing")) {
+    return;
+  }
+  dialog.classList.add("damis-dialog--closing");
+  setTimeout(() => {
+    if (dialog.open) {
+      dialog.close();
+    }
+    dialog.remove();
+    if (onDone) {
+      onDone();
+    }
+  }, 150);
+}
+
+function wireDialogDismiss(dialog: HTMLDialogElement, onDismiss: () => void) {
+  dialog.addEventListener("cancel", (event: Event) => {
+    event.preventDefault();
+    onDismiss();
+  });
+
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    dialog.addEventListener("click", (event: MouseEvent) => {
+      if (event.target === dialog) {
+        onDismiss();
+      }
+    });
+  }
+}
+
 export interface OpenModalOptions {
   title?: string;
   body?: Node | string;
@@ -13,6 +44,7 @@ export interface OpenModalOptions {
   maxWidth?: string | null;
   bodyClass?: string;
   footerClass?: string;
+  showClose?: boolean;
   onMount?: (controls: {
     close: () => void;
     dialog: HTMLDialogElement;
@@ -37,9 +69,7 @@ export function showAlert(
     let okBtn: HTMLElement;
 
     const closeDialog = () => {
-      dialog.close();
-      dialog.remove();
-      resolve();
+      animateCloseDialog(dialog, resolve);
     };
 
     closeBtn = button(
@@ -74,15 +104,7 @@ export function showAlert(
     ) as HTMLDialogElement;
 
     document.body.appendChild(dialog);
-
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      dialog.addEventListener("click", (event: MouseEvent) => {
-        if (event.target === dialog) {
-          dialog.close();
-        }
-      });
-    }
-
+    wireDialogDismiss(dialog, closeDialog);
     dialog.showModal();
   });
 }
@@ -102,21 +124,11 @@ export function showConfirm(
     let dialog: HTMLDialogElement;
 
     const closeDialog = (result: boolean) => {
-      dialog.close();
-      dialog.remove();
-      resolve(result);
+      animateCloseDialog(dialog, () => {
+        resolve(result);
+      });
     };
 
-    const closeBtn = button(
-      {
-        class: "damis-dialog-close",
-        "aria-label": "Close dialog",
-        onclick: () => {
-          closeDialog(false);
-        },
-      },
-      "×"
-    );
     const cancelBtn = button(
       {
         class: "damis-btn damis-btn-secondary",
@@ -142,8 +154,7 @@ export function showConfirm(
       { class: "damis-dialog" },
       div(
         { class: "damis-dialog-header" },
-        h2({ class: "damis-dialog-title" }, title),
-        closeBtn
+        h2({ class: "damis-dialog-title" }, title)
       ),
       div(
         { class: "damis-dialog-body" },
@@ -153,15 +164,9 @@ export function showConfirm(
     ) as HTMLDialogElement;
 
     document.body.appendChild(dialog);
-
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      dialog.addEventListener("click", (event: MouseEvent) => {
-        if (event.target === dialog) {
-          dialog.close();
-        }
-      });
-    }
-
+    wireDialogDismiss(dialog, () => {
+      closeDialog(false);
+    });
     dialog.showModal();
   });
 }
@@ -197,21 +202,31 @@ export function openModal(options: OpenModalOptions): {
 
   let dialog: HTMLDialogElement;
   const closeDialog = () => {
-    dialog.close();
-    dialog.remove();
-    if (onClose) {
-      onClose();
-    }
+    animateCloseDialog(dialog, onClose);
   };
 
-  const closeBtn = button(
-    {
-      class: "damis-dialog-close",
-      "aria-label": "Close dialog",
-      onclick: closeDialog,
-    },
-    "×"
+  const hasCancelBtn = Array.from(footerNode.querySelectorAll("button")).some(
+    (btn) => {
+      let text = (btn.textContent || "").trim().toLowerCase();
+      return text === "cancel" || btn.id.toLowerCase().includes("cancel");
+    }
   );
+  const showClose =
+    options?.showClose !== undefined ? options.showClose : !hasCancelBtn;
+
+  const headerChildren: Node[] = [h2({ class: "damis-dialog-title" }, title)];
+  if (showClose) {
+    headerChildren.push(
+      button(
+        {
+          class: "damis-dialog-close",
+          "aria-label": "Close dialog",
+          onclick: closeDialog,
+        },
+        "×"
+      )
+    );
+  }
 
   const dialogProps: Record<string, any> = { class: "damis-dialog" };
   if (maxWidth) {
@@ -220,24 +235,13 @@ export function openModal(options: OpenModalOptions): {
 
   dialog = vanDialog(
     dialogProps,
-    div(
-      { class: "damis-dialog-header" },
-      h2({ class: "damis-dialog-title" }, title),
-      closeBtn
-    ),
+    div({ class: "damis-dialog-header" }, ...headerChildren),
     bodyNode,
     footerNode
   ) as HTMLDialogElement;
 
   document.body.appendChild(dialog);
-
-  if (!("closedBy" in HTMLDialogElement.prototype)) {
-    dialog.addEventListener("click", (event: MouseEvent) => {
-      if (event.target === dialog) {
-        dialog.close();
-      }
-    });
-  }
+  wireDialogDismiss(dialog, closeDialog);
 
   dialog.addEventListener("close", () => {
     if (document.body.contains(dialog)) {
