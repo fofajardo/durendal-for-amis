@@ -44,6 +44,12 @@ const SETTINGS_GROUPS = [
         description:
           "Automatically wrap overflowing controls on smaller screens and mobile devices.",
       },
+      {
+        key: SettingsKeys.GWA_INCLUDE_SATISFACTORY_190,
+        title: "Include Satisfactory 190 Courses in GWA",
+        description:
+          "Count 190-coded courses with an S grade as units toward GPA using their numeric grade.",
+      },
     ],
   },
 ];

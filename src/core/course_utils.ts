@@ -3,6 +3,7 @@
  */
 
 import { getValSilent } from "./globals.js";
+import { getSetting, SettingsKeys } from "./settings.js";
 import { StorageKeys } from "./storage_keys.js";
 import { getCurriculumChecklist } from "#features/academic_career/plan/curriculum_checklist.js";
 import { getPlanData } from "#features/academic_career/plan/plan_storage.js";
@@ -759,6 +760,9 @@ export function calculateGwa(
   let cumulativeUnitsPassedTowardGpa = 0.0;
 
   let gradesRaw: StudentGradeTerm[] = Object.values(gradesData.student_grades);
+  let includeSat190 = getSetting(SettingsKeys.GWA_INCLUDE_SATISFACTORY_190);
+  let pendingSat190Units: Record<string, number> = {};
+
   for (const term of gradesRaw) {
     if (!Array.isArray(term?.values)) {
       console.log("[GRADES] Excluded:", term?.term, term?.message);
@@ -768,8 +772,14 @@ export function calculateGwa(
     let unitsTowardGpa = 0;
     for (const course of term.values) {
       let course_units = getCourseUnits(course, 0);
+      let code = (course.course?.course_code || "").trim().toUpperCase();
+      let is190 = includeSat190 && /\b190\b/.test(code);
       if (isNonNumericGrade(course.grade)) {
         let passed = String(course.grade).trim().toUpperCase() === "S";
+        if (is190 && passed) {
+          pendingSat190Units[code] =
+            (pendingSat190Units[code] || 0) + course_units;
+        }
         cumulativeUnitsTakenNotForGpa += course_units;
         if (passed) {
           cumulativeUnitsPassedNotForGpa += course_units;
@@ -791,6 +801,13 @@ export function calculateGwa(
           cumulativeUnitsPassedNotForGpa += course_units;
         }
         continue;
+      }
+      if (is190 && pendingSat190Units[code]) {
+        let extraUnits = pendingSat190Units[code];
+        delete pendingSat190Units[code];
+        cumulativeUnitsTakenNotForGpa -= extraUnits;
+        cumulativeUnitsPassedNotForGpa -= extraUnits;
+        course_units += extraUnits;
       }
       if (passed) {
         cumulativeUnitsPassedTowardGpa += course_units;
