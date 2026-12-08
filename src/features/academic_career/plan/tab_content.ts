@@ -45,7 +45,6 @@ import {
  * calculator, interactive course history table, hidden courses, and Plan Mode tools.
  */
 
-import { generateMockGrades } from "./mock_grades.js";
 /**
  * @file Plan subtab renderer displaying curriculum progress, the honors
  * calculator, interactive course history table, hidden courses, and Plan Mode tools.
@@ -338,8 +337,8 @@ export function renderPlanTab(
    */
   function getGradesData() {
     let testGradesDatasetVal = getValSilent("test_grades_dataset") || "default";
-    if (planMode && testGradesDatasetVal !== "default" && selectedCurriculum) {
-      return generateMockGrades(testGradesDatasetVal, selectedCurriculum);
+    if (planMode && testGradesDatasetVal === "empty") {
+      return { student_grades: {} };
     }
     return getValSilent(StorageKeys.STUDENT_GRADES);
   }
@@ -547,9 +546,6 @@ export function renderPlanTab(
 
       const selectOpts = [
         { value: "default", label: "Disabled" },
-        { value: "completed", label: "Mock: Completed" },
-        { value: "half", label: "Mock: Half Completed" },
-        { value: "failed", label: "Mock: Failed & Retakes" },
         { value: "empty", label: "Mock: Empty" },
       ];
 

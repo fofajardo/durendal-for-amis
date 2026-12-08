@@ -5,7 +5,6 @@
 import { getValSilent, getAllEntries } from "./globals.js";
 import { StorageKeys } from "./storage_keys.js";
 import { getCurriculumChecklist } from "#features/academic_career/plan/curriculum_checklist.js";
-import { generateMockGrades } from "#features/academic_career/plan/mock_grades.js";
 import type {
   Curriculum,
   CurriculumCourseItem,
@@ -573,8 +572,8 @@ export function calculateGwa(
   let testGradesDataset = getValSilent("test_grades_dataset") || "default";
 
   let gradesDataToUse = gradesData;
-  if (planMode && testGradesDataset !== "default" && selectedCurriculum) {
-    gradesDataToUse = generateMockGrades(testGradesDataset, selectedCurriculum);
+  if (planMode && testGradesDataset === "empty") {
+    gradesDataToUse = { student_grades: {} };
   }
 
   if (!gradesDataToUse || !gradesDataToUse.student_grades) {
@@ -698,8 +697,6 @@ export function calculateGwa(
   let cumulativeUnitsPassedNotForGpa = 0.0;
   let cumulativeUnitsTakenTowardGpa = 0.0;
   let cumulativeUnitsPassedTowardGpa = 0.0;
-  const checkAmisCourseIds =
-    (getValSilent("test_grades_dataset") || "default") !== "default";
 
   let gradesRaw: StudentGradeTerm[] = Object.values(
     gradesDataToUse!.student_grades!
@@ -750,11 +747,7 @@ export function calculateGwa(
       let grade = parseFloat(String(course.grade));
       let passed = course.grade === "S" || grade <= 3.0;
       let parsedCourseId = parseInt(String(course.course_id));
-      if (
-        SAIS_COURSE_IDS.includes(parsedCourseId) ||
-        (checkAmisCourseIds && AMIS_COURSE_IDS.includes(parsedCourseId)) ||
-        isNaN(grade)
-      ) {
+      if (SAIS_COURSE_IDS.includes(parsedCourseId) || isNaN(grade)) {
         cumulativeUnitsTakenNotForGpa += course_units;
         if (passed) {
           cumulativeUnitsPassedNotForGpa += course_units;
