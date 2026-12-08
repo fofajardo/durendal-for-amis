@@ -10,7 +10,7 @@ import {
   getLatinHonorsStatus,
   getStudentMetadata,
 } from "#core/course_utils.js";
-import { getGradeDecimalPlaces } from "#core/settings.js";
+import { formatGradeNumber } from "#core/settings.js";
 import type { StudentGradeTerm } from "#types/plan.js";
 import type { GwaDataSummary } from "../term_statistics/tab_content.js";
 
@@ -344,7 +344,7 @@ export function printGrades(
                         Total Grade Points
                       </td>
                       <td style="text-align: right; font-weight: bold;">
-                        ${gwaData.cumulativeGp.toFixed(getGradeDecimalPlaces())}
+                        ${formatGradeNumber(gwaData.cumulativeGp)}
                       </td>
                     </tr>
                     <tr>
@@ -362,7 +362,7 @@ export function printGrades(
                       <td
                         style="text-align: right; font-size: 11px; font-weight: bold;"
                       >
-                        ${gwaData.cumulativeGpa.toFixed(getGradeDecimalPlaces())}
+                        ${formatGradeNumber(gwaData.cumulativeGpa)}
                       </td>
                     </tr>
                   </tbody>

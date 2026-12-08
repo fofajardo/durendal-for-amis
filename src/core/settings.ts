@@ -10,6 +10,7 @@ export const SettingsKeys = Object.freeze({
   IMPROVE_RESPONSIVE_DESIGN: "IMPROVE_RESPONSIVE_DESIGN",
   GWA_INCLUDE_SATISFACTORY_190: "GWA_INCLUDE_SATISFACTORY_190",
   GRADE_DECIMAL_PLACES: "GRADE_DECIMAL_PLACES",
+  GRADE_TRUNCATE_DECIMALS: "GRADE_TRUNCATE_DECIMALS",
 });
 
 export const DEFAULT_CONFIG: Record<string, boolean> = {
@@ -17,6 +18,7 @@ export const DEFAULT_CONFIG: Record<string, boolean> = {
   [SettingsKeys.ENLIST_ALWAYS_SHOW_INFO]: true,
   [SettingsKeys.IMPROVE_RESPONSIVE_DESIGN]: true,
   [SettingsKeys.GWA_INCLUDE_SATISFACTORY_190]: true,
+  [SettingsKeys.GRADE_TRUNCATE_DECIMALS]: true,
 };
 
 /**
@@ -87,4 +89,18 @@ export function setGradeDecimalPlaces(places: number): void {
     "durendal_setting_" + SettingsKeys.GRADE_DECIMAL_PLACES,
     String(valid)
   );
+}
+
+/**
+ * Formats a numeric grade or GWA using the configured decimal places and
+ * rounding/truncation preference.
+ */
+export function formatGradeNumber(num: number): string {
+  const decimals = getGradeDecimalPlaces();
+  if (getSetting(SettingsKeys.GRADE_TRUNCATE_DECIMALS)) {
+    const factor = Math.pow(10, decimals);
+    const adjusted = num + Math.sign(num) * 1e-12;
+    return (Math.trunc(adjusted * factor) / factor).toFixed(decimals);
+  }
+  return num.toFixed(decimals);
 }

@@ -3,7 +3,7 @@
  */
 
 import { getValSilent, setVal, removeVal } from "#core/globals.js";
-import { getGradeDecimalPlaces } from "#core/settings.js";
+import { formatGradeNumber } from "#core/settings.js";
 import { StorageKeys } from "#core/storage_keys.js";
 import type {
   GradeEntry,
@@ -147,7 +147,7 @@ export function formatPlanModeGrade(
   }
   let numericGrade = Number(grade);
   if (Number.isFinite(numericGrade)) {
-    return numericGrade.toFixed(getGradeDecimalPlaces());
+    return formatGradeNumber(numericGrade);
   }
   return String(grade).trim();
 }

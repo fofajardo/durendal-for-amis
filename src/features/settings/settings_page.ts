@@ -66,6 +66,11 @@ const SETTINGS_GROUPS = [
           setGradeDecimalPlaces(Number(val));
         },
       },
+      {
+        key: SettingsKeys.GRADE_TRUNCATE_DECIMALS,
+        title: "Truncate Grade Decimals",
+        description: "Truncate displayed grades and GWA instead of rounding.",
+      },
     ],
   },
 ];

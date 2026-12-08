@@ -3,7 +3,7 @@
  */
 
 import { cleanCourseTitle } from "#core/course_utils.js";
-import { getGradeDecimalPlaces } from "#core/settings.js";
+import { formatGradeNumber } from "#core/settings.js";
 import { Icon } from "#core/ui.js";
 import { findGradeRecord } from "./plan_storage.js";
 import van from "vanjs-core";
@@ -49,9 +49,7 @@ export function renderHiddenCoursesTable(
     }
     let grade = rec?.grade || gradeFromKey || "N/A";
     let gradeNum = parseFloat(grade);
-    let gradeDisplay = isNaN(gradeNum)
-      ? grade
-      : gradeNum.toFixed(getGradeDecimalPlaces());
+    let gradeDisplay = isNaN(gradeNum) ? grade : formatGradeNumber(gradeNum);
 
     const restoreBtn = button(
       {
