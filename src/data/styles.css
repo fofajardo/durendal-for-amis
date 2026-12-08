@@ -100,7 +100,6 @@ iconify-icon {
 .damis-page-container {
   background-color: var(--damis-bg);
   box-shadow: var(--damis-shadow-sm);
-  overflow: hidden;
   border-radius: 0;
   padding: 1rem;
   box-sizing: border-box;
@@ -558,6 +557,7 @@ input:checked + .damis-slider:before {
   border: none;
   cursor: pointer;
   text-align: left;
+  white-space: nowrap;
   width: 100%;
   transition:
     background-color var(--damis-transition-fast),
