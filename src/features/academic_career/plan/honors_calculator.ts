@@ -8,7 +8,7 @@ import {
   isNonGpaCourse,
   prepareGradesData,
 } from "#core/course_utils.js";
-import { parseUnits } from "./plan_storage.js";
+import { getPlanData, getPlanSlotKey, parseUnits } from "./plan_storage.js";
 import { renderEmptyState } from "#core/ui.js";
 import van from "vanjs-core";
 import type { ChecklistTermGroup, StudentGradesPayload } from "#types/plan.js";
@@ -71,10 +71,12 @@ export function getFuzzyRequirement(
  */
 export function updateHonorsCalculator({
   planMode,
+  curriculumId,
   gradesData,
   grouped,
 }: {
   planMode: boolean;
+  curriculumId: string | number;
   gradesData: StudentGradesPayload | null | undefined;
   grouped: ChecklistTermGroup[];
 }) {
@@ -111,6 +113,7 @@ export function updateHonorsCalculator({
   let actualGwa = actualGwaData?.cumulativeGpa || 0.0;
 
   // Calculate remaining graded units
+  let planData = getPlanData(curriculumId);
   let remainingGradedUnits = 0;
   let remainingGradedCoursesCount = 0;
   for (let term of grouped || []) {
@@ -118,7 +121,24 @@ export function updateHonorsCalculator({
       if (!standalone.isCompleted && !standalone.plannedGrade) {
         let u = parseUnits(standalone.cc?.course?.units, standalone.gradeUnits);
         let courseId = standalone.cc?.course?.course_id || 0;
-        if (!isNonGpaCourse(courseId)) {
+        let isNonGpa = isNonGpaCourse(courseId);
+        let entry =
+          planData[
+            getPlanSlotKey(
+              standalone.courseId,
+              standalone.cc?.year,
+              standalone.cc?.sem,
+              standalone.placeholderType,
+              standalone.slotIndex
+            )
+          ];
+        if (entry?.units !== undefined && !isNaN(entry.units)) {
+          u = entry.units;
+        }
+        if (typeof entry?.isNonGpa === "boolean") {
+          isNonGpa = entry.isNonGpa;
+        }
+        if (!isNonGpa) {
           remainingGradedUnits += u;
           remainingGradedCoursesCount++;
         }
@@ -136,7 +156,15 @@ export function updateHonorsCalculator({
         let u = parseUnits(firstCourse.course?.units, group.gradeUnits);
         let courseId =
           firstCourse.course_id || firstCourse.course?.course_id || 0;
-        if (!isNonGpaCourse(courseId)) {
+        let isNonGpa = isNonGpaCourse(courseId);
+        let entry = planData[getPlanSlotKey(courseId, term.year, term.sem)];
+        if (entry?.units !== undefined && !isNaN(entry.units)) {
+          u = entry.units;
+        }
+        if (typeof entry?.isNonGpa === "boolean") {
+          isNonGpa = entry.isNonGpa;
+        }
+        if (!isNonGpa) {
           remainingGradedUnits += u;
           remainingGradedCoursesCount++;
         }

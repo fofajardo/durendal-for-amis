@@ -94,6 +94,7 @@ export function renderPlanTab(
   function runHonorsCalculator() {
     updateHonorsCalculator({
       planMode,
+      curriculumId,
       gradesData: getActiveGradesData(planMode),
       grouped: groupedChecklist,
     });
