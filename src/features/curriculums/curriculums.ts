@@ -1,233 +1,191 @@
 /**
- * @file Injects the "Set My Curriculum" button and selection modal into the AMIS curriculums page.
+ * @file Injects per-row "Set" buttons beside the "View" button in the AMIS curriculums table.
  */
 
 import { getValSilent, setVal } from "#core/globals.js";
 import { StorageKeys } from "#core/storage_keys.js";
 import { showAlert } from "#core/modals.js";
-import { Icon } from "#core/ui.js";
 import type { Curriculum, CurriculumsResponse } from "#types/plan.js";
 import van from "vanjs-core";
 
-const { dialog: vanDialog, div, h2, button, span } = van.tags;
+const { button } = van.tags;
+
+let latestCurriculumsList: Curriculum[] = [];
+let activeObserver: MutationObserver | null = null;
+let activeInterval: ReturnType<typeof setInterval> | null = null;
 
 /**
- * Polls the DOM for the filter button and injects a "Set My Curriculum" button beside it.
+ * Finds the curriculums table body containing row "View" buttons.
  *
- * @param curriculumsData - Optional curriculums API response to pass to the modal.
+ * @returns The matching `<tbody>` element, or `null` if not yet rendered.
+ */
+function findCurriculumsTableBody(): HTMLTableSectionElement | null {
+  const bodies = Array.from(document.querySelectorAll("tbody"));
+  for (const tbody of bodies) {
+    if (tbody.closest('[role="dialog"]') || tbody.closest("dialog")) {
+      continue;
+    }
+    const hasViewBtn = Array.from(tbody.querySelectorAll("button")).some(
+      (b) => {
+        return b.textContent?.trim() === "View";
+      }
+    );
+    if (hasViewBtn) {
+      return tbody;
+    }
+  }
+  return null;
+}
+
+/**
+ * Creates a "Set" or "Selected" button for a single curriculum row.
+ *
+ * @param curr - The curriculum object for the row.
+ * @param isActive - Whether this curriculum is currently selected.
+ * @param onUpdated - Callback invoked after the user selects this curriculum.
+ * @returns The constructed button element.
+ */
+function createRowButton(
+  curr: Curriculum,
+  isActive: boolean,
+  onUpdated: () => void
+): HTMLButtonElement {
+  return button(
+    {
+      type: "button",
+      class: isActive
+        ? "damis-set-curr-row-btn damis-btn damis-btn-secondary"
+        : "damis-set-curr-row-btn damis-inline-btn",
+      style: "padding: 0.45rem 0.75rem; font-size: 0.875rem;",
+      title: isActive
+        ? "Currently set as your curriculum"
+        : `Set ${curr.name} as your curriculum`,
+      onclick: async function (e: MouseEvent) {
+        e.stopPropagation();
+        await selectCurriculum(curr.curriculum_id, curr);
+        onUpdated();
+      },
+    },
+    isActive ? "Selected" : "Use"
+  );
+}
+
+/**
+ * Injects or refreshes per-row curriculum selection buttons beside each "View" button.
+ *
+ * @param tbody - The curriculums table body element.
+ */
+function injectRowButtons(tbody: HTMLTableSectionElement): void {
+  const activeId = getValSilent(StorageKeys.SELECTED_CURRICULUM_ID);
+  const rows = Array.from(tbody.querySelectorAll("tr"));
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const curr = latestCurriculumsList[i];
+    if (!curr) {
+      continue;
+    }
+
+    const existing = row.querySelector(".damis-set-curr-row-btn");
+    if (existing) {
+      existing.remove();
+    }
+
+    const viewBtn = Array.from(row.querySelectorAll("button")).find((b) => {
+      return b.textContent?.trim() === "View";
+    });
+    if (!viewBtn || !viewBtn.parentElement) {
+      continue;
+    }
+
+    const actionContainer = viewBtn.parentElement;
+    actionContainer.style.display = "flex";
+    actionContainer.style.alignItems = "center";
+    actionContainer.style.justifyContent = "center";
+    actionContainer.style.gap = "0.5rem";
+
+    const isActive =
+      activeId !== null &&
+      activeId !== undefined &&
+      Number(activeId) === Number(curr.curriculum_id);
+
+    const setBtn = createRowButton(curr, isActive, () => {
+      injectRowButtons(tbody);
+    });
+
+    actionContainer.insertBefore(setBtn, viewBtn.nextSibling);
+  }
+}
+
+/**
+ * Polls the DOM for the curriculums table and injects per-row "Set" buttons beside each "View" button.
+ *
+ * @param curriculumsData - Optional curriculums API response containing the visible page's rows.
  */
 export function showCurriculumButton(
   curriculumsData?: CurriculumsResponse | null
 ) {
-  if (document.getElementById("damis-set-curriculum-btn")) {
+  if (curriculumsData?.curriculums?.data) {
+    latestCurriculumsList = curriculumsData.curriculums.data;
+  } else {
+    const cached = getValSilent(StorageKeys.CURRICULUMS);
+    if (cached?.curriculums?.data) {
+      latestCurriculumsList = cached.curriculums.data;
+    }
+  }
+
+  if (latestCurriculumsList.length === 0) {
     return;
   }
 
+  if (activeInterval !== null) {
+    clearInterval(activeInterval);
+    activeInterval = null;
+  }
+
   let attempts = 0;
-  const interval = setInterval(function () {
+  activeInterval = setInterval(function () {
     attempts++;
-    const buttons = Array.from(document.querySelectorAll("button"));
-    const mainFilterBtn = buttons.find(function (b) {
-      if (!b.textContent.includes("Apply Filter")) {
-        return false;
+    const tbody = findCurriculumsTableBody();
+    if (tbody) {
+      if (activeInterval !== null) {
+        clearInterval(activeInterval);
+        activeInterval = null;
       }
-      if (b.closest('[role="dialog"]') || b.closest("dialog")) {
-        return false;
-      }
-      return true;
-    });
+      injectRowButtons(tbody);
 
-    if (mainFilterBtn) {
-      clearInterval(interval);
-      if (document.getElementById("damis-set-curriculum-btn")) {
-        return;
+      if (activeObserver) {
+        activeObserver.disconnect();
+        activeObserver = null;
       }
 
-      const filterWrapper = mainFilterBtn.parentElement;
-      if (filterWrapper) {
-        const btn = button(
-          {
-            id: "damis-set-curriculum-btn",
-            class: "damis-inline-btn",
-            onclick: function () {
-              showCurriculumModal(curriculumsData);
-            },
-          },
-          Icon({ icon: "mdi:school", width: "16", height: "16" }),
-          span("Set My Curriculum")
-        );
-
-        const btnWrapper = div(
-          { class: "damis-set-curriculum-wrapper mt-2 ml-2" },
-          btn
-        );
-
-        filterWrapper.parentNode.insertBefore(
-          btnWrapper,
-          filterWrapper.nextSibling
-        );
-      }
+      activeObserver = new MutationObserver(() => {
+        if (!tbody.isConnected) {
+          if (activeObserver) {
+            activeObserver.disconnect();
+            activeObserver = null;
+          }
+          return;
+        }
+        if (activeObserver) {
+          activeObserver.disconnect();
+        }
+        injectRowButtons(tbody);
+        if (activeObserver) {
+          activeObserver.observe(tbody, { childList: true, subtree: false });
+        }
+      });
+      activeObserver.observe(tbody, { childList: true, subtree: false });
+      return;
     }
 
     if (attempts >= 50) {
-      clearInterval(interval);
+      if (activeInterval !== null) {
+        clearInterval(activeInterval);
+        activeInterval = null;
+      }
     }
   }, 100);
-}
-
-/**
- * Opens a modal dialog allowing the student to pick and save their active curriculum.
- *
- * @param curriculumsData - Optional curriculums API response used if no cached list exists.
- */
-export function showCurriculumModal(
-  curriculumsData?: CurriculumsResponse | null
-) {
-  let existingDialog = document.getElementById("damis-curriculum-dialog");
-  if (existingDialog) {
-    existingDialog.remove();
-  }
-
-  let activeId = getValSilent(StorageKeys.SELECTED_CURRICULUM_ID);
-
-  let curriculumsList: Curriculum[] = [];
-  let cached = getValSilent(StorageKeys.CURRICULUMS);
-  if (cached && cached.curriculums && cached.curriculums.data) {
-    curriculumsList = cached.curriculums.data;
-  } else if (
-    curriculumsData &&
-    curriculumsData.curriculums &&
-    curriculumsData.curriculums.data
-  ) {
-    curriculumsList = curriculumsData.curriculums.data;
-  }
-
-  let selectedId = activeId ? parseInt(activeId) : null;
-  let cardOptionNodes: HTMLElement[] = [];
-
-  if (curriculumsList.length === 0) {
-    cardOptionNodes.push(
-      div(
-        { class: "text-center py-4 text-gray-500" },
-        "No curriculums loaded. Please wait or load the curriculums page."
-      ) as HTMLElement
-    );
-  } else {
-    for (let curr of curriculumsList) {
-      let activeClass =
-        activeId && parseInt(activeId) === curr.curriculum_id ? "active" : "";
-      let cardEl = div(
-        {
-          class: `damis-card-option ${activeClass}`.trim(),
-          "data-id": String(curr.curriculum_id),
-          onclick: function () {
-            for (let c of cardOptionNodes) {
-              c.classList.remove("active");
-            }
-            cardEl.classList.add("active");
-            selectedId = Number(curr.curriculum_id);
-          },
-        },
-        div({ class: "damis-card-title" }, curr.name),
-        div({ class: "damis-card-subtitle" }, `Code: ${curr.code}`)
-      ) as HTMLElement;
-      cardOptionNodes.push(cardEl);
-    }
-  }
-
-  let dialog: HTMLDialogElement;
-  const closeDialog = () => {
-    dialog.close();
-    dialog.remove();
-  };
-
-  const closeBtn = button(
-    {
-      class: "damis-dialog-close",
-      "aria-label": "Close dialog",
-      onclick: closeDialog,
-    },
-    "×"
-  );
-  const cancelBtn = button(
-    {
-      class: "damis-btn damis-btn-secondary",
-      id: "damis-dialog-cancel",
-      onclick: closeDialog,
-    },
-    "Cancel"
-  );
-  const saveBtn = button(
-    {
-      class: "damis-btn damis-btn-primary",
-      id: "damis-dialog-save",
-      onclick: async function () {
-        if (!selectedId) {
-          await showAlert("Please select a curriculum first.", "Warning");
-          return;
-        }
-
-        let selectedObj = curriculumsList.find(
-          (c: Curriculum) => c.curriculum_id === selectedId
-        );
-        if (selectedObj) {
-          await selectCurriculum(selectedId, selectedObj);
-          closeDialog();
-        } else {
-          await showAlert(
-            "Selected curriculum not found in the list.",
-            "Error"
-          );
-        }
-      },
-    },
-    "Save Curriculum"
-  );
-
-  dialog = vanDialog(
-    {
-      id: "damis-curriculum-dialog",
-      class: "damis-dialog",
-      closedby: "any",
-      "aria-labelledby": "damis-dialog-title",
-    },
-    div(
-      { class: "damis-dialog-header" },
-      h2(
-        { id: "damis-dialog-title", class: "damis-dialog-title" },
-        "Set My Curriculum"
-      ),
-      closeBtn
-    ),
-    div(
-      { class: "damis-dialog-body" },
-      div({ class: "damis-options-list" }, ...cardOptionNodes)
-    ),
-    div({ class: "damis-dialog-footer" }, cancelBtn, saveBtn)
-  );
-
-  document.body.appendChild(dialog);
-
-  // Fallback for browsers without closedby support
-  if (!("closedBy" in HTMLDialogElement.prototype)) {
-    dialog.addEventListener("click", (event) => {
-      if (event.target !== dialog) {
-        return;
-      }
-      const rect = dialog.getBoundingClientRect();
-      const isDialogContent =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (isDialogContent) {
-        return;
-      }
-      dialog.close();
-    });
-  }
-
-  dialog.showModal();
 }
 
 /**

@@ -79,8 +79,8 @@ export function renderSelectedCurriculumCard(container: HTMLElement) {
         title: "No curriculum selected.",
         subtitle: span(
           "Please search for your curriculum under Academic Catalog → Curriculum List and click ",
-          strong("Set My Curriculum"),
-          " on that page."
+          strong("Use"),
+          " beside it."
         ),
         className: "mb-6",
       })
