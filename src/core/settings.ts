@@ -1,0 +1,62 @@
+/**
+ * Boolean feature-flag settings registry backed by persistent storage.
+ */
+
+import { getValSilent, setVal, removeVal } from "./globals.js";
+
+export const SettingsKeys = Object.freeze({
+  PATCH_STUDENT_TERMS_SEMESTRAL_ONLY: "PATCH_STUDENT_TERMS_SEMESTRAL_ONLY",
+  ENLIST_ALWAYS_SHOW_INFO: "ENLIST_ALWAYS_SHOW_INFO",
+  IMPROVE_RESPONSIVE_DESIGN: "IMPROVE_RESPONSIVE_DESIGN",
+});
+
+export const DEFAULT_CONFIG: Record<string, boolean> = {
+  [SettingsKeys.PATCH_STUDENT_TERMS_SEMESTRAL_ONLY]: true,
+  [SettingsKeys.ENLIST_ALWAYS_SHOW_INFO]: true,
+  [SettingsKeys.IMPROVE_RESPONSIVE_DESIGN]: true,
+};
+
+/**
+ * Merges additional default boolean settings into `DEFAULT_CONFIG`.
+ *
+ * @param defaults - Map of setting keys to default boolean values.
+ */
+export function registerSettings(defaults: Record<string, boolean>): void {
+  Object.assign(DEFAULT_CONFIG, defaults);
+}
+
+/**
+ * Reads a boolean setting from storage, falling back to `DEFAULT_CONFIG`.
+ *
+ * @param key - Setting key name.
+ * @returns Current boolean value of the setting.
+ */
+export function getSetting(key: string): boolean {
+  const stored = getValSilent("durendal_setting_" + key);
+  if (stored !== null && stored !== undefined) {
+    if (typeof stored === "boolean") {
+      return stored;
+    }
+    return stored === "true" || stored === true;
+  }
+  return (DEFAULT_CONFIG as Record<string, boolean>)[key];
+}
+
+/**
+ * Persists a boolean setting value to storage.
+ *
+ * @param key - Setting key name.
+ * @param value - New boolean value.
+ */
+export function setSetting(key: string, value: boolean): void {
+  setVal("durendal_setting_" + key, JSON.stringify(value));
+}
+
+/**
+ * Removes a persisted setting from storage so it reverts to its default value.
+ *
+ * @param key - Setting key name.
+ */
+export function resetSetting(key: string): void {
+  removeVal("durendal_setting_" + key);
+}

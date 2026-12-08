@@ -1,0 +1,36 @@
+{
+  "name": "durendal-for-amis",
+  "version": "4.0.0",
+  "description": "Unofficial companion extension with tools, fixes, and enhancements for AMIS.",
+  "type": "module",
+  "imports": {
+    "#plugins/*": "./plugins/*",
+    "#*": "./src/*"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js --watch",
+    "run:xpi": "web-ext run --source-dir dist/extension --artifacts-dir dist/artifacts",
+    "run:crx": "web-ext run --source-dir dist/extension --artifacts-dir dist/artifacts --target chromium",
+    "sign:xpi": "node --env-file=.env build.js --sign",
+    "package:zip": "node build.js --package",
+    "check": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.{js,ts,css,json}\" \"*.{js,json}\"",
+    "formatp": "prettier --ignore-path .prettierignore --write plugins"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.7",
+    "esbuild": "^0.25.0",
+    "minify-literals": "^2.1.0",
+    "prettier": "^3.9.6",
+    "typescript": "^7.0.2",
+    "web-ext": "^10.6.0"
+  },
+  "dependencies": {
+    "color-hash": "^2.0.2",
+    "gridjs": "^6.2.0",
+    "iconify-icon": "^3.0.2",
+    "vanjs-core": "^1.5.3",
+    "xhook": "^1.6.2"
+  }
+}

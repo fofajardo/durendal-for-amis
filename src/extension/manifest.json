@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Durendal for AMIS",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "durendal-for-amis@fofajardo.com",
+      "data_collection_permissions": {
+        "required": ["none"]
+      },
+      "strict_min_version": "154.0"
+    },
+    "gecko_android": {
+      "strict_min_version": "149.0"
+    }
+  },
+  "permissions": ["storage"]
+}
