@@ -56,7 +56,6 @@ function createRowButton(
       class: isActive
         ? "damis-set-curr-row-btn damis-btn damis-btn-secondary"
         : "damis-set-curr-row-btn damis-inline-btn",
-      style: "padding: 0.45rem 0.75rem; font-size: 0.875rem;",
       title: isActive
         ? "Currently set as your curriculum"
         : `Set ${curr.name} as your curriculum`,

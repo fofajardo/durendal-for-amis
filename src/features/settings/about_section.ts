@@ -42,32 +42,23 @@ export function renderAboutSection(
 
   const rowNodes = rows.map((r) =>
     tr(
-      td({ style: "width: 25%; font-weight: 600; color: #374151;" }, r.label),
-      td(
-        {
-          style: "font-size: 0.8125rem; color: #111827; word-break: break-all;",
-        },
-        r.value
-      )
+      td({ class: "damis-about-key" }, r.label),
+      td({ class: "damis-about-value" }, r.value)
     )
   );
 
   container.replaceChildren(
     div(
       div(
-        {
-          style:
-            "padding: 1.5rem; border-bottom: 1px solid #e5e7eb; display: flex; align-items: flex-start; gap: 1.25rem;",
-        },
+        { class: "damis-about-hero" },
         img({
           src: logoSrc,
           alt: "Durendal Logo",
-          style:
-            "width: 64px; height: 64px; object-fit: contain; flex-shrink: 0;",
+          class: "damis-about-logo",
         }),
         div(
-          { style: "color: #374151; font-size: 0.875rem; line-height: 1.5;" },
-          p({ class: "font-semibold" }, "Why is it named “Durendal”?"),
+          { class: "damis-about-copy" },
+          p({ class: "damis-font-semibold" }, "Why is it named “Durendal”?"),
           p(
             "The name was derived from one of SystemOne’s test servers back in the day."
           ),

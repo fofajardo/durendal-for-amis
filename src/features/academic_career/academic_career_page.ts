@@ -26,7 +26,7 @@ export function renderAcademicCareerTabs(container: HTMLElement) {
   container.replaceChildren();
 
   let headerWrapper = div(
-    { class: "damis-page-header", style: "margin-bottom: 1.5rem;" },
+    { class: "damis-page-header damis-page-header--spaced" },
     div(h1({ class: "damis-page-title" }, "Academic Career"))
   );
   container.appendChild(headerWrapper);
@@ -93,20 +93,19 @@ export function renderAcademicCareerTabs(container: HTMLElement) {
   // Create tab content containers
   let planContainer = div({
     id: "damis-panel-plan",
-    style: activeSubtab === "plan" ? "display: block;" : "display: none;",
+    class: activeSubtab === "plan" ? "" : "damis-hidden",
   });
   container.appendChild(planContainer);
 
   let gradesContainer = div({
     id: "damis-panel-grades",
-    style: activeSubtab === "grades" ? "display: block;" : "display: none;",
+    class: activeSubtab === "grades" ? "" : "damis-hidden",
   });
   container.appendChild(gradesContainer);
 
   let termStatisticsContainer = div({
     id: "damis-panel-term-statistics",
-    style:
-      activeSubtab === "term_statistics" ? "display: block;" : "display: none;",
+    class: activeSubtab === "term_statistics" ? "" : "damis-hidden",
   });
   container.appendChild(termStatisticsContainer);
 
@@ -139,10 +138,12 @@ export function renderAcademicCareerTabs(container: HTMLElement) {
     termStatisticsBtn.className =
       "damis-subtab-btn" + (tab === "term_statistics" ? " active" : "");
 
-    planContainer.style.display = tab === "plan" ? "block" : "none";
-    gradesContainer.style.display = tab === "grades" ? "block" : "none";
-    termStatisticsContainer.style.display =
-      tab === "term_statistics" ? "block" : "none";
+    planContainer.classList.toggle("damis-hidden", tab !== "plan");
+    gradesContainer.classList.toggle("damis-hidden", tab !== "grades");
+    termStatisticsContainer.classList.toggle(
+      "damis-hidden",
+      tab !== "term_statistics"
+    );
   }
 
   planBtn.addEventListener("click", () => {

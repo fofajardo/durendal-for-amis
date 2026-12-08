@@ -62,8 +62,7 @@ export function openGradeModal({
   const selectNode = select(
     {
       id: "damis-grade-modal-select",
-      class:
-        "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-up-green focus:border-transparent text-sm",
+      class: "damis-form-control",
     },
     ...gradeOptions.map((opt) => {
       const props: Record<string, any> = { value: opt.value };
@@ -77,8 +76,7 @@ export function openGradeModal({
   const bodyNode = div(
     label(
       {
-        class:
-          "block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2",
+        class: "damis-form-label",
       },
       "Select Grade Value"
     ),
@@ -87,8 +85,7 @@ export function openGradeModal({
 
   const cancelBtn = button(
     {
-      class:
-        "px-4 py-2 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 transition",
+      class: "damis-btn damis-btn-secondary",
       id: "damis-grade-modal-cancel-btn",
     },
     "Cancel"
@@ -96,18 +93,13 @@ export function openGradeModal({
 
   const saveBtn = button(
     {
-      class:
-        "px-4 py-2 bg-up-green text-white rounded-lg text-sm font-semibold hover:bg-up-green/90 transition",
+      class: "damis-btn damis-btn-primary",
       id: "damis-grade-modal-save-btn",
     },
     "Save"
   );
 
-  const footerNode = div(
-    { class: "flex justify-end gap-2" },
-    cancelBtn,
-    saveBtn
-  );
+  const footerNode = div({ class: "damis-modal-actions" }, cancelBtn, saveBtn);
 
   openModal({
     title: "Set Planned Grade",
@@ -183,34 +175,31 @@ export function openPlanModal({
   const searchInput = input({
     type: "text",
     id: "damis-modal-search",
-    class:
-      "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-up-green focus:border-transparent text-sm",
+    class: "damis-form-control",
     placeholder: "Type course code (e.g. HIST 1)…",
     value: currentPlanned || "",
   });
 
   const suggestionsContainer = div({
     id: "damis-modal-suggestions",
-    class:
-      "flex flex-col gap-1.5 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-2 bg-gray-50",
+    class: "damis-suggestions-list",
   });
 
   const bodyNode = div(
     div(
       label(
         {
-          class:
-            "block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1",
+          class: "damis-form-label damis-form-label--tight",
         },
         labelText
       ),
       searchInput
     ),
     div(
-      { class: "flex flex-col gap-1.5 mt-4" },
+      { class: "damis-suggestions-group" },
       span(
         {
-          class: "text-xs font-semibold text-gray-500 uppercase tracking-wider",
+          class: "damis-form-label damis-form-label--tight",
         },
         "Suggestions"
       ),
@@ -220,8 +209,7 @@ export function openPlanModal({
 
   const cancelBtn = button(
     {
-      class:
-        "px-4 py-2 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 transition",
+      class: "damis-btn damis-btn-secondary",
       id: "damis-modal-cancel-btn",
     },
     "Cancel"
@@ -229,18 +217,13 @@ export function openPlanModal({
 
   const saveBtn = button(
     {
-      class:
-        "px-4 py-2 bg-up-green text-white rounded-lg text-sm font-semibold hover:bg-up-green/90 transition",
+      class: "damis-btn damis-btn-primary",
       id: "damis-modal-save-btn",
     },
     "Save"
   );
 
-  const footerNode = div(
-    { class: "flex justify-end gap-2" },
-    cancelBtn,
-    saveBtn
-  );
+  const footerNode = div({ class: "damis-modal-actions" }, cancelBtn, saveBtn);
 
   openModal({
     title: modalTitle,
@@ -310,7 +293,7 @@ export function openPlanModal({
         if (filtered.length === 0) {
           suggestionsContainer.appendChild(
             div(
-              { class: "text-xs text-gray-500 p-2 italic text-center" },
+              { class: "damis-suggestions-empty" },
               "No matching courses found"
             )
           );
@@ -321,14 +304,10 @@ export function openPlanModal({
         for (const c of displayList) {
           let item = div(
             {
-              class:
-                "px-3 py-2 hover:bg-up-green/10 hover:text-up-green rounded-md text-xs font-semibold cursor-pointer text-gray-700 transition flex justify-between items-center",
+              class: "damis-suggestion-item",
             },
             span(c.code),
-            span(
-              { class: "text-gray-400 font-normal truncate max-w-[200px]" },
-              cleanCourseTitle(c.title)
-            )
+            span({ class: "damis-suggestion-title" }, cleanCourseTitle(c.title))
           );
           item.addEventListener("click", function () {
             searchInput.value = c.code;

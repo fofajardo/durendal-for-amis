@@ -53,12 +53,12 @@ export function renderActiveModifiersWarning() {
   let activeChangeNodes = [];
   if (planMode) {
     activeChangeNodes.push(
-      li({ class: "text-sm mt-0.5" }, "Plan Mode is active.")
+      li({ class: "damis-warning-item" }, "Plan Mode is active.")
     );
     if (testGradesDataset !== "default") {
       activeChangeNodes.push(
         li(
-          { class: "text-sm mt-0.5" },
+          { class: "damis-warning-item" },
           "Using mock grades dataset: ",
           strong(testGradesDataset),
           "."
@@ -68,7 +68,7 @@ export function renderActiveModifiersWarning() {
     if (plannedGradesCount > 0) {
       activeChangeNodes.push(
         li(
-          { class: "text-sm mt-0.5" },
+          { class: "damis-warning-item" },
           "Included ",
           strong(String(plannedGradesCount)),
           " planned grade(s) in GPA."
@@ -79,7 +79,7 @@ export function renderActiveModifiersWarning() {
   if ((planMode || applyInNonPlan) && ignoredList.length > 0) {
     activeChangeNodes.push(
       li(
-        { class: "text-sm mt-0.5" },
+        { class: "damis-warning-item" },
         "Excluded ",
         strong(String(ignoredList.length)),
         " hidden course(s) from GPA."
@@ -93,24 +93,20 @@ export function renderActiveModifiersWarning() {
 
   return div(
     {
-      class:
-        "mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 flex items-start gap-3 shadow-sm",
+      class: "damis-warning-banner",
     },
     Icon({
       icon: "lucide:alert-triangle",
       width: "20",
       height: "20",
-      class: "text-amber-600 shrink-0 mt-0.5",
+      class: "damis-warning-icon",
     }),
     div(
       h4(
-        { class: "font-bold text-amber-900 text-base mb-1" },
+        { class: "damis-warning-title" },
         "The following modifiers are active:"
       ),
-      ul(
-        { class: "list-disc list-inside space-y-1 text-amber-800" },
-        ...activeChangeNodes
-      )
+      ul({ class: "damis-warning-list" }, ...activeChangeNodes)
     )
   );
 }

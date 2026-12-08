@@ -102,7 +102,7 @@ export function renderGradesTab(
   );
 
   let headerDiv = div(
-    { class: "flex justify-between items-center mb-4 flex-wrap gap-2" },
+    { class: "damis-tab-header" },
     div(h3({ class: "damis-section-title" }, "Grades")),
     exportDropdown
   );
@@ -184,35 +184,35 @@ export function renderGradesTab(
         }
       }
 
-      let gradeColor = "font-medium text-gray-700";
+      let gradeColor = "damis-text-body damis-font-medium";
       if (
         course.gradeStr.toUpperCase() === "S" ||
         (course.isNumeric && course.gradeNum <= 3.0)
       ) {
-        gradeColor = "text-green-700 font-semibold";
+        gradeColor = "damis-text-pass damis-font-semibold";
       } else if (
         course.gradeStr.toUpperCase() === "U" ||
         (course.isNumeric && course.gradeNum > 3.0)
       ) {
-        gradeColor = "text-red-600 font-semibold";
+        gradeColor = "damis-text-danger damis-font-semibold";
       } else if (
         course.gradeStr.toUpperCase() === "DRP" ||
         course.gradeStr.toUpperCase() === "INC"
       ) {
-        gradeColor = "text-amber-600 font-semibold";
+        gradeColor = "damis-text-warn damis-font-semibold";
       }
 
       tableRowNodes.push(
         tr(
-          td({ style: "font-weight: 700;" }, course.code),
+          td({ class: "damis-font-bold" }, course.code),
           td(course.cleanTitle),
-          td({ style: "font-size: 0.8125rem; color: #4b5563;" }, typeText),
+          td({ class: "damis-text-sm damis-text-secondary" }, typeText),
           td(
-            { style: "text-align: center; font-weight: 500;" },
+            { class: "damis-text-center damis-font-medium" },
             course.displayUnits
           ),
           td(
-            { style: "text-align: center;", class: gradeColor },
+            { class: `damis-text-center ${gradeColor}` },
             course.displayGrade
           )
         )
@@ -224,7 +224,7 @@ export function renderGradesTab(
       tr(
         { class: "damis-table-total-row" },
         td({ colspan: "3" }, "Total Units"),
-        td({ colspan: "2", style: "text-align: center;" }, summary.unitsDisplay)
+        td({ colspan: "2", class: "damis-text-center" }, summary.unitsDisplay)
       )
     );
 
@@ -233,13 +233,13 @@ export function renderGradesTab(
       tr(
         { class: "damis-table-total-row" },
         td({ colspan: "3" }, "Term GWA"),
-        td({ colspan: "2", style: "text-align: center;" }, summary.gwaDisplay)
+        td({ colspan: "2", class: "damis-text-center" }, summary.gwaDisplay)
       )
     );
   }
 
   let tableWrapper = div(
-    { class: "overflow-x-auto mb-6" },
+    { class: "damis-table-container" },
     div(
       { class: "damis-card damis-table-scroll" },
       table(
@@ -249,8 +249,8 @@ export function renderGradesTab(
             th({ style: "width: 160px;" }, "Course Code"),
             th("Title"),
             th({ style: "width: 130px;" }, "Type"),
-            th({ style: "width: 100px; text-align: center;" }, "Units"),
-            th({ style: "width: 100px; text-align: center;" }, "Grade")
+            th({ class: "damis-text-center", style: "width: 100px;" }, "Units"),
+            th({ class: "damis-text-center", style: "width: 100px;" }, "Grade")
           )
         ),
         tbody(...tableRowNodes)

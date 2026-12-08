@@ -68,10 +68,7 @@ export function showAlert(
       ),
       div(
         { class: "damis-dialog-body" },
-        p(
-          { class: "text-sm text-gray-700 font-medium whitespace-pre-wrap" },
-          message
-        )
+        p({ class: "damis-modal-message" }, message)
       ),
       div({ class: "damis-dialog-footer" }, okBtn)
     ) as HTMLDialogElement;
@@ -150,10 +147,7 @@ export function showConfirm(
       ),
       div(
         { class: "damis-dialog-body" },
-        p(
-          { class: "text-sm text-gray-700 font-medium whitespace-pre-wrap" },
-          message
-        )
+        p({ class: "damis-modal-message" }, message)
       ),
       div({ class: "damis-dialog-footer" }, cancelBtn, confirmBtn)
     ) as HTMLDialogElement;

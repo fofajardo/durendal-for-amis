@@ -34,14 +34,14 @@ export function renderTermStatisticsTab(
   let tableWrapper = div(
     {
       id: "damis-gwa-table-wrapper",
-      class: "damis-card damis-table-scroll mb-6",
+      class: "damis-card damis-table-scroll damis-gwa-table-card",
     },
     table(
       { class: "damis-table" },
       thead(
         tr(
           th("Description"),
-          th({ style: "text-align: right;" }, "Cumulative Total")
+          th({ class: "damis-text-right" }, "Cumulative Total")
         )
       ),
       tbody(
@@ -52,14 +52,14 @@ export function renderTermStatisticsTab(
         tr(
           td("Taken"),
           td(
-            { style: "text-align: right;" },
+            { class: "damis-text-right" },
             gwaData.cumulativeUnitsTakenTowardGpa.toFixed(3)
           )
         ),
         tr(
           td("Passed"),
           td(
-            { style: "text-align: right;" },
+            { class: "damis-text-right" },
             gwaData.cumulativeUnitsPassedTowardGpa.toFixed(3)
           )
         ),
@@ -70,14 +70,14 @@ export function renderTermStatisticsTab(
         tr(
           td("Taken"),
           td(
-            { style: "text-align: right;" },
+            { class: "damis-text-right" },
             gwaData.cumulativeUnitsTakenNotForGpa.toFixed(3)
           )
         ),
         tr(
           td("Passed"),
           td(
-            { style: "text-align: right;" },
+            { class: "damis-text-right" },
             gwaData.cumulativeUnitsPassedNotForGpa.toFixed(3)
           )
         ),
@@ -86,23 +86,23 @@ export function renderTermStatisticsTab(
           td({ colspan: "2" }, "GPA Calculation")
         ),
         tr(
-          td({ style: "font-weight: 700;" }, "Total Grade Points"),
+          td({ class: "damis-font-bold" }, "Total Grade Points"),
           td(
-            { style: "text-align: right; font-weight: 700;" },
+            { class: "damis-text-right damis-font-bold" },
             gwaData.cumulativeGp.toFixed(3)
           )
         ),
         tr(
-          td({ style: "font-weight: 700;" }, "/ Units Taken Toward GPA"),
+          td({ class: "damis-font-bold" }, "/ Units Taken Toward GPA"),
           td(
-            { style: "text-align: right; font-weight: 700;" },
+            { class: "damis-text-right damis-font-bold" },
             gwaData.cumulativeUnitsTakenTowardGpa.toFixed(3)
           )
         ),
         tr(
           { class: "damis-table-total-row" },
           td("= GPA"),
-          td({ style: "text-align: right;" }, gwaData.cumulativeGpa.toFixed(3))
+          td({ class: "damis-text-right" }, gwaData.cumulativeGpa.toFixed(3))
         )
       )
     )

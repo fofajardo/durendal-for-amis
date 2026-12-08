@@ -106,7 +106,7 @@ function renderSettingsPage(pageEl: HTMLElement) {
               "Are you sure you want to clear all cached storage entries? This action cannot be undone."
             ),
             footer: div(
-              { class: "flex justify-end gap-2" },
+              { class: "damis-modal-actions" },
               cancelBtn,
               confirmBtn
             ),
@@ -147,48 +147,46 @@ function renderSettingsPage(pageEl: HTMLElement) {
         { class: "damis-page-header" },
         div(h1({ class: "damis-page-title" }, "Settings")),
         div(
-          { style: "display: flex; gap: 0.5rem; align-items: center;" },
+          { class: "damis-settings-actions" },
           clearCacheBtn,
           resetBtn
         )
       ),
       listContainer,
       div(
-        { class: "damis-page-header", style: "margin-top: 2rem;" },
+        { class: "damis-page-header damis-settings-section-header" },
         div(
           h2(
-            { class: "damis-page-title", style: "font-size: 1.125rem;" },
+            { class: "damis-page-title damis-settings-section-title" },
             "About Durendal"
           )
         )
       ),
       div(
-        { class: "damis-card", style: "margin-top: 1rem; padding: 0;" },
+        { class: "damis-card damis-settings-card" },
         aboutContainer
       ),
       div(
-        { class: "damis-page-header", style: "margin-top: 2rem;" },
+        { class: "damis-page-header damis-settings-section-header" },
         div(
           h2(
-            { class: "damis-page-title", style: "font-size: 1.125rem;" },
+            { class: "damis-page-title damis-settings-section-title" },
             "License"
           )
         )
       ),
       div(
-        { class: "damis-card", style: "margin-top: 1rem; padding: 1.25rem;" },
+        { class: "damis-card damis-settings-license-card" },
         details(
           summary(
             {
-              style:
-                "cursor: pointer; font-weight: 500; font-size: 0.875rem; color: #374151; user-select: none;",
+              class: "damis-settings-license-summary",
             },
             "View full text"
           ),
           pre(
             {
-              style:
-                "margin: 1rem 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5; color: #374151; white-space: pre-wrap; word-break: break-word;",
+              class: "damis-settings-license-pre",
             },
             licenseText
           )

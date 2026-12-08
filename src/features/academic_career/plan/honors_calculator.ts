@@ -182,24 +182,24 @@ export function updateHonorsCalculator({
   const makeRow = (name: string, range: string, targetGwa: number) => {
     if (totalUnits === 0) {
       return tr(
-        { class: "border-b border-gray-200" },
-        td({ class: "px-3 py-2 font-semibold text-gray-800" }, name),
-        td({ class: "px-3 py-2 text-gray-600" }, range),
-        td({ class: "px-3 py-2 text-gray-500" }, "-")
+        { class: "damis-honors-row" },
+        td({ class: "damis-honors-cell damis-text-heading damis-font-semibold" }, name),
+        td({ class: "damis-honors-cell damis-text-secondary" }, range),
+        td({ class: "damis-honors-cell damis-text-muted" }, "-")
       );
     }
 
     if (remainingGradedUnits === 0) {
       let met = actualGwa <= targetGwa && actualGwa > 0;
       return tr(
-        { class: "border-b border-gray-200" },
-        td({ class: "px-3 py-2 font-semibold text-gray-800" }, name),
-        td({ class: "px-3 py-2 text-gray-600" }, range),
+        { class: "damis-honors-row" },
+        td({ class: "damis-honors-cell damis-text-heading damis-font-semibold" }, name),
+        td({ class: "damis-honors-cell damis-text-secondary" }, range),
         td(
-          { class: "px-3 py-2 font-medium" },
+          { class: "damis-honors-cell damis-font-medium" },
           met
-            ? span({ class: "text-green-700 font-bold" }, "Met")
-            : span({ class: "text-red-700 font-bold" }, "Not Met")
+            ? span({ class: "damis-text-pass damis-font-bold" }, "Met")
+            : span({ class: "damis-text-danger damis-font-bold" }, "Not Met")
         )
       );
     }
@@ -209,13 +209,10 @@ export function updateHonorsCalculator({
 
     let neededAverageNode;
     if (neededAverage < 1.0) {
-      neededAverageNode = span(
-        { class: "text-red-700 font-bold" },
-        "Impossible"
-      );
+      neededAverageNode = span({ class: "damis-text-danger damis-font-bold" }, "Impossible");
     } else if (neededAverage > 3.0) {
       neededAverageNode = span(
-        { class: "text-green-700 font-bold" },
+        { class: "damis-text-pass damis-font-bold" },
         "Pass all remaining courses"
       );
     } else {
@@ -226,8 +223,8 @@ export function updateHonorsCalculator({
     }
 
     return tr(
-      td({ style: "font-weight: 600;" }, name),
-      td({ style: "color: #4b5563;" }, range),
+      td({ class: "damis-font-semibold" }, name),
+      td({ class: "damis-text-secondary" }, range),
       td(neededAverageNode)
     );
   };
@@ -235,11 +232,11 @@ export function updateHonorsCalculator({
   innerEl.replaceChildren();
   innerEl.appendChild(
     div(
-      { class: "mb-3 text-gray-600 flex flex-col gap-0.5" },
+      { class: "damis-honors-summary" },
       div(
         "Actual GWA: ",
         span(
-          { class: "font-bold text-gray-800" },
+          { class: "damis-text-heading damis-font-bold" },
           actualUnits > 0 ? actualGwa.toFixed(3) : "N/A"
         ),
         ` (${actualUnits} graded units completed)`
@@ -247,7 +244,7 @@ export function updateHonorsCalculator({
       div(
         "Remaining: ",
         span(
-          { class: "font-bold text-gray-800" },
+          { class: "damis-text-heading damis-font-bold" },
           `${remainingGradedCoursesCount} courses`
         ),
         ` (${remainingGradedUnits} graded units left)`

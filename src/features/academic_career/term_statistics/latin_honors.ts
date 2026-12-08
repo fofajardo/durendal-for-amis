@@ -28,11 +28,11 @@ export function createLatinHonorsCard(cumulativeGpa: number) {
       tbody(
         honorsList.map((item) => {
           const statusClass = item.isMet
-            ? "text-green-700 font-bold"
-            : "text-red-700 font-bold";
+            ? "damis-text-pass damis-font-bold"
+            : "damis-text-danger damis-font-bold";
           return tr(
-            td({ style: "font-weight: 600;" }, item.title),
-            td({ style: "color: #4b5563;" }, item.rangeStr),
+            td({ class: "damis-font-semibold" }, item.title),
+            td({ class: "damis-text-secondary" }, item.rangeStr),
             td({ class: statusClass }, item.statusText)
           );
         })
@@ -41,15 +41,15 @@ export function createLatinHonorsCard(cumulativeGpa: number) {
   );
 
   let noteEl = p(
-    { class: "text-gray-600 mt-3 leading-relaxed" },
+    { class: "damis-honors-note" },
     "You also need to have completed in the university at least 75% of the total number of academic units or hours for graduation, and must have been in residence in the semester of graduation. Only resident credits will be included in the computation of the final average of candidates for graduation with honor. In addition, you must not have taken less than 15 units of credit during each semester or the normal load prescribed in the curriculum ",
     span(
-      { class: "font-semibold text-gray-600" },
+      { class: "damis-font-semibold damis-text-secondary" },
       "(UPLB Student Handbook 2025 Edition)."
     )
   );
 
-  let container = div({ class: "mb-6" }, tableEl, noteEl);
+  let container = div({ class: "damis-honors-section" }, tableEl, noteEl);
 
   return container;
 }

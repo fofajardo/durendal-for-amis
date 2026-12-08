@@ -397,7 +397,7 @@ export function renderCalendarContent(container: HTMLElement) {
   );
 
   const headerWrapper = div(
-    { class: "damis-page-header", style: "margin-bottom: 1.5rem;" },
+    { class: "damis-page-header damis-page-header--spaced" },
     div(h1({ class: "damis-page-title" }, "Calendar")),
     div(
       { class: "damis-dropdown", id: "damis-cal-export-dropdown" },
@@ -460,7 +460,7 @@ export function renderCalendarContent(container: HTMLElement) {
     div(
       { class: "damis-cal-term-group" },
       div(
-        { style: "display: flex; align-items: center; gap: 0.375rem;" },
+        { class: "damis-cal-filter-item" },
         label(
           { for: "damis-term-switcher", class: "damis-cal-label" },
           "Term:"
@@ -468,7 +468,7 @@ export function renderCalendarContent(container: HTMLElement) {
         termSelect
       ),
       div(
-        { style: "display: flex; align-items: center; gap: 0.375rem;" },
+        { class: "damis-cal-filter-item" },
         label(
           { for: "damis-schedule-filter", class: "damis-cal-label" },
           "Show:"
@@ -479,7 +479,7 @@ export function renderCalendarContent(container: HTMLElement) {
     div(
       { class: "damis-cal-dates-group" },
       div(
-        { style: "display: flex; align-items: center; gap: 0.375rem;" },
+        { class: "damis-cal-filter-item" },
         label(
           { for: "damis-term-start", class: "damis-cal-label-sub" },
           "Start:"
@@ -487,7 +487,7 @@ export function renderCalendarContent(container: HTMLElement) {
         startInput
       ),
       div(
-        { style: "display: flex; align-items: center; gap: 0.375rem;" },
+        { class: "damis-cal-filter-item" },
         label({ for: "damis-term-end", class: "damis-cal-label-sub" }, "End:"),
         endInput
       ),
@@ -958,12 +958,11 @@ export function renderCalendarContent(container: HTMLElement) {
       }
 
       const courseCell = td(
-        { style: "font-weight: 700; white-space: nowrap; width: 1%;" },
+        { class: "damis-font-bold damis-nowrap", style: "width: 1%;" },
         isFirst
           ? div(
               {
-                style:
-                  "display: flex; align-items: center; gap: 0.5rem; white-space: nowrap;",
+                class: "damis-cal-course-cell",
               },
               span({
                 class: "damis-cal-course-badge",
@@ -979,11 +978,11 @@ export function renderCalendarContent(container: HTMLElement) {
           trProps,
           courseCell,
           td(isFirst ? courseTitle : ""),
-          td({ style: "font-weight: 600;" }, section),
-          td({ style: "font-weight: 500;" }, type),
-          td({ style: "text-align: center;" }, isFirst ? String(units) : ""),
-          td({ style: "font-weight: 500; white-space: nowrap;" }, scheduleStr),
-          td({ style: "white-space: nowrap;" }, room),
+          td({ class: "damis-font-semibold" }, section),
+          td({ class: "damis-font-medium" }, type),
+          td({ class: "damis-text-center" }, isFirst ? String(units) : ""),
+          td({ class: "damis-font-medium damis-nowrap" }, scheduleStr),
+          td({ class: "damis-nowrap" }, room),
           td(facultyName)
         )
       );
@@ -998,13 +997,13 @@ export function renderCalendarContent(container: HTMLElement) {
         { class: "damis-table" },
         thead(
           tr(
-            th({ style: "width: 1%; white-space: nowrap;" }, "Course"),
+            th({ style: "width: 1%;" }, "Course"),
             th("Title"),
             th("Section"),
             th("Type"),
-            th({ style: "text-align: center;" }, "Units"),
-            th({ style: "white-space: nowrap;" }, "Schedule"),
-            th({ style: "white-space: nowrap;" }, "Room"),
+            th({ class: "damis-text-center" }, "Units"),
+            th("Schedule"),
+            th("Room"),
             th("Faculty")
           )
         ),

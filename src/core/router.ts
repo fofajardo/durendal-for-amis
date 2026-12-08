@@ -83,9 +83,9 @@ function restoreOriginalContent() {
     if (link) {
       link.classList.remove("nuxt-link-active", "nuxt-link-exact-active");
       link.removeAttribute("aria-current");
-      const activeSpan = link.querySelector("span.flex");
+      const activeSpan = link.querySelector(".damis-sidebar-link");
       if (activeSpan) {
-        activeSpan.classList.remove("bg-gray-200");
+        activeSpan.classList.remove("damis-sidebar-link--active");
       }
     }
   }
@@ -124,9 +124,14 @@ function updateActiveSidebarLink(activeLinkId: string): void {
     if (l.id !== activeLinkId) {
       l.classList.remove("nuxt-link-active", "nuxt-link-exact-active");
       l.removeAttribute("aria-current");
-      const innerSpan = l.querySelector("span.flex");
+      const innerSpan = l.querySelector("span.flex, .damis-sidebar-link");
       if (innerSpan) {
-        innerSpan.classList.remove("bg-gray-200", "bg-gray-300", "bg-gray-100");
+        innerSpan.classList.remove(
+          "bg-gray-200",
+          "bg-gray-300",
+          "bg-gray-100",
+          "damis-sidebar-link--active"
+        );
       }
     }
   }
@@ -135,9 +140,9 @@ function updateActiveSidebarLink(activeLinkId: string): void {
   if (activeLink) {
     activeLink.classList.add("nuxt-link-active", "nuxt-link-exact-active");
     activeLink.setAttribute("aria-current", "page");
-    const activeSpan = activeLink.querySelector("span.flex");
+    const activeSpan = activeLink.querySelector(".damis-sidebar-link");
     if (activeSpan) {
-      activeSpan.classList.add("bg-gray-200");
+      activeSpan.classList.add("damis-sidebar-link--active");
     }
   }
 }
@@ -207,7 +212,7 @@ export function registerCustomPage(config: CustomPageConfig): void {
     if (!pageEl) {
       pageEl = document.createElement("div");
       pageEl.id = pageId;
-      pageEl.className = "py-12 w-full self-start mb-auto";
+      pageEl.className = "damis-page-root";
       originalContent.appendChild(pageEl);
     }
     pageEl.style.display = "block";
@@ -248,18 +253,17 @@ export function registerCustomPage(config: CustomPageConfig): void {
       { href: hash, id: linkId },
       span(
         {
-          class:
-            "text-sm flex items-center p-3 hover:bg-gray-300 hover:text-red-700 transition transition-all transition-300",
+          class: "damis-sidebar-link",
         },
         span(
-          { class: "mr-2 ml-0 flex items-center justify-center" },
+          { class: "damis-sidebar-icon" },
           Icon({ icon, width: "16", height: "16" })
         ),
-        span({ class: "ml-0" }, title)
+        span({ class: "damis-sidebar-label" }, title)
       )
     );
 
-    const item = span({ class: "font-semibold", id: sidebarId }, link);
+    const item = span({ class: "damis-font-semibold", id: sidebarId }, link);
 
     sidebarContainer.appendChild(item);
 

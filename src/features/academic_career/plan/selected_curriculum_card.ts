@@ -29,16 +29,13 @@ export function renderSelectedCurriculumCard(container: HTMLElement) {
     );
 
     let detailsChildren = [
-      div(
-        { class: "text-lg font-bold text-gray-800" },
-        selectedCurriculum.name || "N/A"
-      ),
+      div({ class: "damis-curr-name" }, selectedCurriculum.name || "N/A"),
     ];
 
     if (prog.title) {
       detailsChildren.push(
         div(
-          { class: "font-medium text-gray-700" },
+          { class: "damis-text-body damis-font-medium" },
           `${prog.title} (${prog.acronym || ""})`
         )
       );
@@ -46,7 +43,7 @@ export function renderSelectedCurriculumCard(container: HTMLElement) {
 
     detailsChildren.push(
       div(
-        { class: "text-gray-500 mt-1" },
+        { class: "damis-curr-meta" },
         `${selectedCurriculum.code || "N/A"} - ${prog.college ? `${prog.college} - ${prog.career || ""}` : ""}`
       )
     );
@@ -82,7 +79,7 @@ export function renderSelectedCurriculumCard(container: HTMLElement) {
           strong("Use"),
           " beside it."
         ),
-        className: "mb-6",
+        className: "damis-curr-empty",
       })
     );
   }

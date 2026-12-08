@@ -85,19 +85,17 @@ export function renderSettingsGroupCard({
 }: SettingGroupCardOptions) {
   const cardChildren = [
     div(
-      { class: "damis-page-header", style: "margin-bottom: 0.5rem;" },
+      { class: "damis-page-header damis-settings-group-header" },
       h2(
         {
-          class: "damis-page-title",
-          style:
-            "font-size: 0.9375rem; color: #111827; display: flex; align-items: center; gap: 0.375rem;",
+          class: "damis-page-title damis-settings-group-title",
         },
         Icon({ icon, width: "16", height: "16" }),
         span(title)
       )
     ),
     div(
-      { class: "damis-card", style: "padding: 0;" },
+      { class: "damis-card" },
       div({ class: "damis-settings-list" }, ...contentNodes)
     ),
   ];
@@ -106,15 +104,14 @@ export function renderSettingsGroupCard({
     cardChildren.push(
       p(
         {
-          style:
-            "margin: 0.375rem 0 0 0; font-size: 0.75rem; line-height: 1.4;",
+          class: "damis-settings-group-note",
         },
         note
       )
     );
   }
 
-  return div({ style: "margin-top: 1.5rem;" }, ...cardChildren);
+  return div({ class: "damis-settings-group" }, ...cardChildren);
 }
 
 /**

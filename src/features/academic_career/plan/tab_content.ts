@@ -251,7 +251,7 @@ export function renderPlanTab(
   };
 
   let container = document.createElement("div");
-  container.className = "mt-4 flex flex-col gap-4";
+  container.className = "damis-plan-root";
 
   let heading = document.createElement("h3");
   heading.className = "damis-section-title";
@@ -271,12 +271,12 @@ export function renderPlanTab(
       if (content && chevron) {
         let isExpanded = Boolean(getValSilent("honors_calc_expanded"));
         if (isExpanded) {
-          content.style.display = "none";
-          chevron.classList.remove("rotate-180");
+          content.classList.add("damis-hidden");
+          chevron.classList.remove("damis-chevron--open");
           setVal("honors_calc_expanded", false);
         } else {
-          content.style.display = "block";
-          chevron.classList.add("rotate-180");
+          content.classList.remove("damis-hidden");
+          chevron.classList.add("damis-chevron--open");
           setVal("honors_calc_expanded", true);
           runHonorsCalculator();
         }
@@ -288,7 +288,7 @@ export function renderPlanTab(
   container.appendChild(tableDiv);
 
   let hiddenCoursesHeading = document.createElement("h3");
-  hiddenCoursesHeading.className = "damis-section-title hidden";
+  hiddenCoursesHeading.className = "damis-section-title damis-hidden";
   hiddenCoursesHeading.textContent = "Hidden Courses Taken";
   container.appendChild(hiddenCoursesHeading);
 
@@ -438,33 +438,33 @@ export function renderPlanTab(
           ? "yellow"
           : "red";
 
-    let inlineStyle = "display: none;";
+    let honorsHiddenClass = "damis-hidden";
     let chevronClass = "";
     if (planMode) {
       let isExpanded = Boolean(getValSilent("honors_calc_expanded"));
-      chevronClass = isExpanded ? "rotate-180" : "";
-      inlineStyle = `display: ${isExpanded ? "block" : "none"};`;
+      chevronClass = isExpanded ? "damis-chevron--open" : "";
+      honorsHiddenClass = isExpanded ? "" : "damis-hidden";
     }
 
     const countSpan = van.tags.span();
     if (allDone) {
       countSpan.appendChild(
         van.tags.span(
-          { class: "font-bold", style: "color: #00573f;" },
+          { class: "damis-text-green damis-font-bold" },
           `All ${total} courses completed!`
         )
       );
     } else {
       countSpan.appendChild(
-        van.tags.span({ class: "font-bold" }, String(completed))
+        van.tags.span({ class: "damis-text-heading damis-font-bold" }, String(completed))
       );
       countSpan.appendChild(document.createTextNode(" of "));
       countSpan.appendChild(
-        van.tags.span({ class: "font-bold" }, String(total))
+        van.tags.span({ class: "damis-text-heading damis-font-bold" }, String(total))
       );
       countSpan.appendChild(document.createTextNode(" courses taken • "));
       countSpan.appendChild(
-        van.tags.span({ class: "font-bold" }, String(reqsLeft))
+        van.tags.span({ class: "damis-text-heading damis-font-bold" }, String(reqsLeft))
       );
       countSpan.appendChild(document.createTextNode(" remaining"));
     }
@@ -477,8 +477,7 @@ export function renderPlanTab(
           width: "20",
           height: "20",
           id: "damis-honors-calc-chevron",
-          class:
-            `transform transition-transform duration-300 ${chevronClass}`.trim(),
+          class: `damis-chevron ${chevronClass}`.trim(),
         })
       );
     }
@@ -489,18 +488,12 @@ export function renderPlanTab(
         class: `damis-progress-header ${planMode ? "clickable" : ""}`.trim(),
       },
       van.tags.div(
-        { class: "flex items-end justify-between mb-2 flex-wrap gap-2" },
+        { class: "damis-progress-header-row" },
         van.tags.div(
-          van.tags.span(
-            { class: "font-bold text-gray-900 text-2xl" },
-            `${pct}%`
-          ),
-          van.tags.span({ class: "ml-2 font-medium text-gray-700" }, "complete")
+          van.tags.span({ class: "damis-progress-pct" }, `${pct}%`),
+          van.tags.span({ class: "damis-progress-label" }, "complete")
         ),
-        van.tags.div(
-          { class: "flex items-center gap-2 text-gray-800 flex-wrap" },
-          ...rightHeaderChildren
-        )
+        van.tags.div({ class: "damis-progress-meta" }, ...rightHeaderChildren)
       ),
       van.tags.div(
         { class: "damis-progress-track" },
@@ -515,19 +508,18 @@ export function renderPlanTab(
     if (planMode) {
       const isExpanded = Boolean(getValSilent("honors_calc_expanded"));
       if (isExpanded) {
-        inlineStyle = "display: block;";
+        honorsHiddenClass = "";
       }
 
       progressCardChildren.push(
         van.tags.div(
           {
             id: "damis-honors-calc-content",
-            class: "overflow-hidden",
-            style: inlineStyle,
+            class: `damis-honors-body ${honorsHiddenClass}`.trim(),
           },
           van.tags.div({
             id: "damis-honors-calc-inner",
-            class: "p-4 border-t border-gray-100",
+            class: "damis-honors-inner",
           })
         )
       );
@@ -550,7 +542,7 @@ export function renderPlanTab(
         icon: "mdi:trash-can",
         width: "16",
         height: "16",
-        class: "shrink-0 inline-block",
+        class: "damis-icon-shrink",
       });
 
       const selectOpts = [
@@ -562,21 +554,19 @@ export function renderPlanTab(
       ];
 
       planModeControls = van.tags.div(
-        { class: "flex items-center gap-4 flex-wrap mt-2" },
+        { class: "damis-plan-controls" },
         van.tags.div(
-          { class: "flex items-center gap-2" },
+          { class: "damis-plan-code-row" },
           van.tags.span(
             {
-              class:
-                "text-xs font-semibold text-gray-500 uppercase tracking-wider",
+              class: "damis-form-label damis-form-label--tight",
             },
             "Test Grades:"
           ),
           van.tags.select(
             {
               id: "damis-test-grades-select",
-              class:
-                "rounded border-gray-300 text-gray-700 text-sm focus:ring-up-green focus:border-up-green py-1 px-2",
+              class: "damis-plan-select",
             },
             ...selectOpts.map((opt) => {
               const props: Record<string, any> = { value: opt.value };
@@ -588,7 +578,7 @@ export function renderPlanTab(
           )
         ),
         van.tags.div(
-          { class: "flex items-center gap-2 flex-wrap" },
+          { class: "damis-plan-control-row" },
           van.tags.button(
             {
               type: "button",
@@ -605,39 +595,36 @@ export function renderPlanTab(
     const toolLabels = [
       van.tags.label(
         {
-          class:
-            "flex items-center gap-2 font-normal text-gray-600 cursor-pointer text-base select-none",
+          class: "damis-plan-tool-label",
         },
         van.tags.input({
           type: "checkbox",
           id: "damis-show-completed-checkbox",
-          class: "rounded border-gray-300 text-up-green focus:ring-up-green",
+          class: "damis-plan-checkbox",
           checked: showCompleted,
         }),
         "Show completed courses"
       ),
       van.tags.label(
         {
-          class:
-            "flex items-center gap-2 font-normal text-gray-600 cursor-pointer text-base select-none",
+          class: "damis-plan-tool-label",
         },
         van.tags.input({
           type: "checkbox",
           id: "damis-show-failed-checkbox",
-          class: "rounded border-gray-300 text-up-green focus:ring-up-green",
+          class: "damis-plan-checkbox",
           checked: showFailedAttempts,
         }),
         "Show failed attempts"
       ),
       van.tags.label(
         {
-          class:
-            "flex items-center gap-2 font-normal text-gray-600 cursor-pointer text-base select-none",
+          class: "damis-plan-tool-label",
         },
         van.tags.input({
           type: "checkbox",
           id: "damis-show-grades-checkbox",
-          class: "rounded border-gray-300 text-up-green focus:ring-up-green",
+          class: "damis-plan-checkbox",
           checked: showGradesInsteadOfUnits,
         }),
         "Show grades instead of units"
@@ -648,13 +635,12 @@ export function renderPlanTab(
       toolLabels.push(
         van.tags.label(
           {
-            class:
-              "flex items-center gap-2 font-normal text-gray-600 cursor-pointer text-base select-none",
+            class: "damis-plan-tool-label",
           },
           van.tags.input({
             type: "checkbox",
             id: "damis-show-hidden-checkbox",
-            class: "rounded border-gray-300 text-up-green focus:ring-up-green",
+            class: "damis-plan-checkbox",
             checked: hiddenCoursesVisible,
           }),
           `Show hidden courses taken (${ignoredList.length})`
@@ -665,26 +651,24 @@ export function renderPlanTab(
     toolLabels.push(
       van.tags.label(
         {
-          class:
-            "flex items-center gap-2 font-normal text-gray-600 cursor-pointer text-base select-none",
+          class: "damis-plan-tool-label",
         },
         van.tags.input({
           type: "checkbox",
           id: "damis-apply-hidden-checkbox",
-          class: "rounded border-gray-300 text-up-green focus:ring-up-green",
+          class: "damis-plan-checkbox",
           checked: applyInNonPlan,
         }),
         "Hide courses outside Plan Mode"
       ),
       van.tags.label(
         {
-          class:
-            "flex items-center gap-2 font-normal text-gray-600 cursor-pointer text-base select-none",
+          class: "damis-plan-tool-label",
         },
         van.tags.input({
           type: "checkbox",
           id: "damis-plan-mode-checkbox",
-          class: "rounded border-gray-300 text-up-green focus:ring-up-green",
+          class: "damis-plan-checkbox",
           checked: planMode,
         }),
         "Plan Mode"
@@ -692,11 +676,8 @@ export function renderPlanTab(
     );
 
     const toolsCardElements = [
-      van.tags.div(
-        { class: "text-xs font-bold text-gray-500 uppercase tracking-wider" },
-        "Tools"
-      ),
-      van.tags.div({ class: "flex flex-col gap-2 mt-2" }, ...toolLabels),
+      van.tags.div({ class: "damis-plan-tools-heading" }, "Tools"),
+      van.tags.div({ class: "damis-plan-tools-list" }, ...toolLabels),
     ];
 
     if (planModeControls) {
@@ -757,8 +738,7 @@ export function renderPlanTab(
       gridMountDiv.replaceChildren(
         van.tags.div(
           {
-            class:
-              "p-4 bg-green-50 border border-green-200 text-green-800 rounded-md font-semibold",
+            class: "damis-success-banner",
           },
           "Congratulations! You have completed all courses in your curriculum."
         )
@@ -1034,7 +1014,7 @@ export function renderPlanTab(
         let colspanLeft = 3;
         const totalCells = [
           td({ colspan: String(colspanLeft) }, title),
-          td({ style: "text-align: center;" }, display),
+          td({ class: "damis-text-center" }, display),
         ];
         if (planMode) {
           totalCells.push(td());
@@ -1068,27 +1048,26 @@ export function renderPlanTab(
               icon: "lucide:check",
               width: "16",
               height: "16",
-              class: "text-green-600 shrink-0 inline-block mr-1",
+              class: "damis-plan-check-icon",
             });
 
             codeNode = div(
-              { class: "flex items-center gap-2" },
+              { class: "damis-plan-code-row" },
               checkIcon,
               span(
-                { class: "line-through text-gray-500 font-semibold" },
+                { class: "damis-text-muted damis-font-semibold" },
                 cellCode.code
               )
             );
           } else {
-            codeNode = span(
-              { class: "text-gray-900 font-bold" },
-              cellCode.code
-            );
+            codeNode = span({ class: "damis-font-bold" }, cellCode.code);
           }
         } else if (!cellCode.isCompleted) {
           handled = true;
-          let colorClass = planMode ? "text-gray-900" : "text-gray-400";
-          codeNode = span({ class: `${colorClass} font-bold` }, cellCode.code);
+          let colorClass = planMode
+            ? "damis-font-bold"
+            : "damis-text-subtle damis-font-bold";
+          codeNode = span({ class: `${colorClass}` }, cellCode.code);
         }
       }
 
@@ -1098,20 +1077,20 @@ export function renderPlanTab(
             icon: "lucide:check",
             width: "16",
             height: "16",
-            class: "text-green-600 shrink-0 inline-block mr-1",
+            class: "damis-plan-check-icon",
           });
 
           codeNode = div(
-            { class: "flex items-center gap-2" },
+            { class: "damis-plan-code-row" },
             checkIcon,
-            span({ class: "line-through text-gray-500" }, cellCode.code)
+            span({ class: "damis-text-muted" }, cellCode.code)
           );
         } else {
           codeNode = span(
             {
               class: cellCode.isGroup
-                ? "text-amber-900 font-bold"
-                : "text-gray-900 font-bold",
+                ? "damis-plan-code-group"
+                : "damis-font-bold",
             },
             cellCode.code
           );
@@ -1122,31 +1101,23 @@ export function renderPlanTab(
       const titleChildren = [];
       if (cellTitle.isCompleted) {
         titleChildren.push(
-          span({ class: "line-through text-gray-400" }, cellTitle.title)
+          span({ class: "damis-text-subtle" }, cellTitle.title)
         );
 
         if (cellTitle.isPlaceholder && cellTitle.plannedCourseCode) {
-          titleChildren.push(
-            span(
-              { class: "text-xs text-gray-400 italic font-normal" },
-              " (planned)"
-            )
-          );
+          titleChildren.push(span({ class: "damis-plan-tag" }, " (planned)"));
         }
 
         if (cellTitle.isGroup) {
           titleChildren.push(
-            div(
-              { class: "text-xs text-gray-400 font-normal mt-0.5" },
-              "(equivalent group met)"
-            )
+            div({ class: "damis-plan-note" }, "(equivalent group met)")
           );
         }
 
         if (cellTitle.isOutOfOrder) {
           titleChildren.push(
             div(
-              { class: "text-xs text-gray-400 font-normal mt-0.5 cursor-help" },
+              { class: "damis-plan-note damis-cursor-help" },
               `Taken ${cellTitle.outOfOrderReason} in ${cellTitle.termName || "N/A"}`
             )
           );
@@ -1159,11 +1130,10 @@ export function renderPlanTab(
         ) {
           titleChildren.push(
             div(
-              { class: "flex gap-1.5 text-xs mt-1" },
+              { class: "damis-plan-inline-actions" },
               button(
                 {
-                  class:
-                    "damis-select-course-btn text-up-green hover:underline font-semibold",
+                  class: "damis-select-course-btn damis-plan-link damis-text-primary",
                   "data-year": String(cellTitle.year || ""),
                   "data-sem": String(cellTitle.sem || ""),
                   "data-type": String(cellTitle.placeholderType || ""),
@@ -1177,11 +1147,10 @@ export function renderPlanTab(
                 },
                 "Change"
               ),
-              span({ class: "text-gray-300" }, "|"),
+              span({ class: "damis-plan-sep" }, "|"),
               button(
                 {
-                  class:
-                    "damis-clear-course-btn text-red-500 hover:underline font-semibold",
+                  class: "damis-clear-course-btn damis-plan-link damis-text-danger",
                   "data-year": String(cellTitle.year || ""),
                   "data-sem": String(cellTitle.sem || ""),
                   "data-type": String(cellTitle.placeholderType || ""),
@@ -1208,13 +1177,10 @@ export function renderPlanTab(
           if (cellTitle.plannedCourseCode) {
             const innerElements = [
               div(
-                { class: "flex items-center gap-2" },
+                { class: "damis-plan-code-row" },
+                span({ class: "damis-plan-title-planned" }, cellTitle.title),
                 span(
-                  { class: "text-gray-800 font-semibold italic" },
-                  cellTitle.title
-                ),
-                span(
-                  { class: "text-xs text-gray-500 italic font-normal" },
+                  { class: "damis-plan-tag damis-text-muted" },
                   "(planned)"
                 )
               ),
@@ -1223,11 +1189,10 @@ export function renderPlanTab(
             if (planMode) {
               innerElements.push(
                 div(
-                  { class: "flex gap-1.5 text-xs mt-1" },
+                  { class: "damis-plan-inline-actions" },
                   button(
                     {
-                      class:
-                        "damis-select-course-btn text-up-green hover:underline font-semibold",
+                      class: "damis-select-course-btn damis-plan-link damis-text-primary",
                       "data-year": String(cellTitle.year || ""),
                       "data-sem": String(cellTitle.sem || ""),
                       "data-type": String(cellTitle.placeholderType || ""),
@@ -1241,11 +1206,10 @@ export function renderPlanTab(
                     },
                     "Change"
                   ),
-                  span({ class: "text-gray-300" }, "|"),
+                  span({ class: "damis-plan-sep" }, "|"),
                   button(
                     {
-                      class:
-                        "damis-clear-course-btn text-red-500 hover:underline font-semibold",
+                      class: "damis-clear-course-btn damis-plan-link damis-text-danger",
                       "data-year": String(cellTitle.year || ""),
                       "data-sem": String(cellTitle.sem || ""),
                       "data-type": String(cellTitle.placeholderType || ""),
@@ -1262,7 +1226,7 @@ export function renderPlanTab(
               );
             }
             titleChildren.push(
-              div({ class: "flex flex-col gap-1" }, ...innerElements)
+              div({ class: "damis-plan-title-col" }, ...innerElements)
             );
           } else {
             if (planMode) {
@@ -1279,8 +1243,7 @@ export function renderPlanTab(
               titleChildren.push(
                 button(
                   {
-                    class:
-                      "damis-select-course-btn px-3 py-1.5 text-xs bg-up-green/10 hover:bg-up-green/20 text-up-green font-semibold rounded border border-up-green/10 transition",
+                    class: "damis-select-course-btn damis-plan-select-btn",
                     "data-year": String(cellTitle.year || ""),
                     "data-sem": String(cellTitle.sem || ""),
                     "data-type": String(cellTitle.placeholderType || ""),
@@ -1297,7 +1260,7 @@ export function renderPlanTab(
               );
             } else {
               titleChildren.push(
-                span({ class: "text-gray-400 italic" }, cellTitle.title)
+                span({ class: "damis-text-subtle damis-italic" }, cellTitle.title)
               );
             }
           }
@@ -1306,8 +1269,8 @@ export function renderPlanTab(
             span(
               {
                 class: cellTitle.isGroup
-                  ? "text-amber-800 italic"
-                  : "text-gray-700",
+                  ? "damis-plan-title-group"
+                  : "damis-text-body",
               },
               cellTitle.title
             )
@@ -1340,17 +1303,13 @@ export function renderPlanTab(
           const failedItems = visibleFailedTakes.map((take: FailedTake) =>
             div(
               {
-                class:
-                  "text-xs text-red-500 font-medium mt-2 pt-2 border-t border-gray-200 flex items-center flex-wrap",
+                class: "damis-failed-take-item",
               },
               span(`Failed take (${take.grade}) in ${take.termName || "N/A"}`)
             )
           );
           titleChildren.push(
-            div(
-              { class: "damis-failed-takes-list flex flex-col gap-0.5 mt-1" },
-              ...failedItems
-            )
+            div({ class: "damis-failed-takes-list" }, ...failedItems)
           );
         }
       }
@@ -1375,11 +1334,11 @@ export function renderPlanTab(
         }
       }
 
-      let gradeClass = "text-center text-gray-700";
+      let gradeClass = "damis-text-center damis-text-body";
       if (cellGrade.isCompleted) {
-        gradeClass = "text-center font-semibold text-green-700";
+        gradeClass = "damis-text-center damis-text-pass damis-font-semibold";
       } else if (cellGrade.plannedGrade) {
-        gradeClass = "text-center font-semibold text-amber-600";
+        gradeClass = "damis-text-center damis-text-warn damis-font-semibold";
       }
 
       let gradeNode = div({ class: gradeClass }, displayVal);
@@ -1403,23 +1362,21 @@ export function renderPlanTab(
             ignoredList.includes(key) || ignoredList.includes(legacyKey);
           let eyeIcon = isHidden ? "mdi:eye" : "mdi:eye-off";
           let titleText = isHidden ? "Show course" : "Hide course from GWA";
-          let iconColor = isHidden
-            ? "text-red-500 hover:text-red-700"
-            : "text-gray-400 hover:text-gray-600";
+          let iconColor = isHidden ? "damis-text-danger" : "";
 
           const eyeIconEl = Icon({
             icon: eyeIcon,
             width: "16",
             height: "16",
-            class: "shrink-0",
+            class: "damis-icon-shrink",
           });
 
           actionsChildren.push(
             div(
-              { class: "h-5 flex items-center" },
+              { class: "damis-plan-action-slot" },
               button(
                 {
-                  class: `damis-hide-grade-btn p-1 hover:bg-gray-100 rounded transition ${iconColor}`,
+                  class: `damis-hide-grade-btn damis-icon-btn ${iconColor}`,
                   "data-course-id": String(cellActions.courseId || ""),
                   "data-term-code": String(cellActions.termCode || ""),
                   "data-grade": String(cellActions.grade || ""),
@@ -1440,23 +1397,21 @@ export function renderPlanTab(
             gradeKey = `planned_grade_${curriculumId}_${cellActions.year}_${cellActions.sem}_${cellActions.placeholderType}_${cellActions.slotIndex}`;
           }
           let currentGrade = getValSilent(gradeKey) || "";
-          let iconColor = currentGrade
-            ? "text-amber-600 hover:text-amber-800"
-            : "text-gray-400 hover:text-gray-600";
+          let iconColor = currentGrade ? "damis-text-warn" : "";
 
           const pencilIconEl = Icon({
             icon: "mdi:pencil",
             width: "16",
             height: "16",
-            class: "shrink-0 inline-block",
+            class: "damis-icon-shrink",
           });
 
           actionsChildren.push(
             div(
-              { class: "h-5 flex items-center" },
+              { class: "damis-plan-action-slot" },
               button(
                 {
-                  class: `damis-set-planned-grade-btn p-1.5 hover:bg-gray-100 rounded-full transition ${iconColor}`,
+                  class: `damis-set-planned-grade-btn damis-icon-btn damis-icon-btn--round ${iconColor}`,
                   "data-year": String(cellActions.year || ""),
                   "data-sem": String(cellActions.sem || ""),
                   "data-type": String(cellActions.placeholderType || ""),
@@ -1478,7 +1433,7 @@ export function renderPlanTab(
             )
           );
         } else {
-          actionsChildren.push(div({ class: "h-5" }));
+          actionsChildren.push(div({ class: "damis-plan-action-slot" }));
         }
 
         let visibleFailedTakes: FailedTake[] = [];
@@ -1517,26 +1472,24 @@ export function renderPlanTab(
                 let titleText = isHidden
                   ? "Show failed course"
                   : "Hide failed course";
-                let iconColor = isHidden
-                  ? "text-red-500 hover:text-red-700"
-                  : "text-gray-400 hover:text-gray-600";
+                let iconColor = isHidden ? "damis-text-danger" : "";
                 let eyeIcon = isHidden ? "mdi:eye" : "mdi:eye-off";
 
                 const failedEyeEl = Icon({
                   icon: eyeIcon,
                   width: "16",
                   height: "16",
-                  class: "shrink-0",
+                  class: "damis-icon-shrink",
                 });
 
                 return div(
                   {
                     class:
-                      "h-5 flex items-center mt-2 pt-2 border-t border-gray-200",
+                      "damis-plan-action-slot damis-plan-action-slot--failed",
                   },
                   button(
                     {
-                      class: `damis-hide-grade-btn p-1 hover:bg-gray-100 rounded transition ${iconColor}`,
+                      class: `damis-hide-grade-btn damis-icon-btn ${iconColor}`,
                       "data-course-id": String(take.courseId),
                       "data-term-code": String(take.termCode),
                       "data-grade": String(take.grade),
@@ -1546,31 +1499,30 @@ export function renderPlanTab(
                   )
                 );
               }
-              return div({ class: "h-5 mt-2 pt-2 border-t border-gray-200" });
+              return div({
+                class: "damis-plan-action-slot damis-plan-action-slot--failed",
+              });
             }
           );
 
           actionsChildren.push(
-            div(
-              { class: "damis-failed-actions-list flex flex-col gap-0.5 mt-1" },
-              ...failedActionNodes
-            )
+            div({ class: "damis-failed-actions-list" }, ...failedActionNodes)
           );
         }
       }
 
       const rowCells = [
-        td({ style: "font-weight: 600;" }, codeNode),
+        td({ class: "damis-font-semibold" }, codeNode),
         td(...titleChildren),
-        td({ style: "font-size: 0.8125rem; color: #4b5563;" }, typeText),
-        td({ style: "text-align: center;" }, gradeNode),
+        td({ class: "damis-text-sm damis-text-secondary" }, typeText),
+        td({ class: "damis-text-center" }, gradeNode),
       ];
 
       if (planMode) {
         rowCells.push(
           td(
-            { style: "text-align: center;" },
-            div({ class: "flex flex-col" }, ...actionsChildren)
+            { class: "damis-text-center" },
+            div({ class: "damis-actions-col" }, ...actionsChildren)
           )
         );
       }
@@ -1583,13 +1535,13 @@ export function renderPlanTab(
       th("Title"),
       th({ style: "width: 130px;" }, "Type"),
       th(
-        { style: "width: 100px; text-align: center;" },
+        { class: "damis-text-center", style: "width: 100px;" },
         showGradesInsteadOfUnits ? "Grade" : "Units"
       ),
     ];
     if (planMode) {
       theadThs.push(
-        th({ style: "width: 90px; text-align: center;" }, "Actions")
+        th({ class: "damis-text-center", style: "width: 90px;" }, "Actions")
       );
     }
 
@@ -1775,10 +1727,10 @@ export function renderPlanTab(
       if (ignoredList.length === 0) {
         hiddenCoursesVisible = false;
       }
-      hiddenCoursesHeading.classList.add("hidden");
+      hiddenCoursesHeading.classList.add("damis-hidden");
       return;
     }
-    hiddenCoursesHeading.classList.remove("hidden");
+    hiddenCoursesHeading.classList.remove("damis-hidden");
 
     const rowNodes = [];
 
@@ -1806,7 +1758,7 @@ export function renderPlanTab(
       const restoreBtn = button(
         {
           class:
-            "damis-restore-grade-btn p-1.5 hover:bg-up-green/10 text-up-green rounded transition",
+            "damis-restore-grade-btn damis-icon-btn damis-icon-btn--primary",
           "data-course-id": cId,
           "data-term-code": tCode,
           "data-grade": gradeFromKey,
@@ -1817,19 +1769,25 @@ export function renderPlanTab(
 
       rowNodes.push(
         tr(
-          { class: "border-b border-gray-300" },
-          td({ class: "px-3 py-2 text-gray-700" }, code),
-          td({ class: "px-3 py-2 text-gray-700" }, title),
-          td({ class: "px-3 py-2 text-gray-700" }, termName),
-          td({ class: "px-3 py-2 text-gray-700 text-center" }, gradeDisplay),
-          td({ class: "px-3 py-2 text-gray-700 text-center" }, restoreBtn)
+          { class: "damis-hidden-row" },
+          td({ class: "damis-hidden-cell" }, code),
+          td({ class: "damis-hidden-cell" }, title),
+          td({ class: "damis-hidden-cell" }, termName),
+          td(
+            { class: "damis-hidden-cell damis-text-center" },
+            gradeDisplay
+          ),
+          td(
+            { class: "damis-hidden-cell damis-text-center" },
+            restoreBtn
+          )
         )
       );
     }
 
     hiddenCoursesDiv.replaceChildren(
       div(
-        { class: "damis-card damis-table-scroll mt-2" },
+        { class: "damis-card damis-table-scroll damis-hidden-courses-card" },
         table(
           { class: "damis-table" },
           thead(
@@ -1837,8 +1795,8 @@ export function renderPlanTab(
               th("Code"),
               th("Title"),
               th("Term"),
-              th({ style: "text-align: center;" }, "Grade"),
-              th({ style: "text-align: center;" }, "Actions")
+              th({ class: "damis-text-center" }, "Grade"),
+              th({ class: "damis-text-center" }, "Actions")
             )
           ),
           tbody(...rowNodes)
