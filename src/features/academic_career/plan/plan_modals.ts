@@ -3,13 +3,13 @@
  * to elective/placeholder slots in Plan Mode.
  */
 
-import { getValSilent, setVal, removeVal } from "#core/globals.js";
 import { cleanCourseTitle } from "#core/course_utils.js";
 import { openModal } from "#core/modals.js";
 import {
-  getPlannedGradeBaseKey,
-  getPlannedNonGpaBaseKey,
-  getPlannedUnitsBaseKey,
+  deletePlanEntry,
+  getPlanEntry,
+  getPlanSlotKey,
+  updatePlanEntry,
 } from "./plan_storage.js";
 import van from "vanjs-core";
 import type {
@@ -117,15 +117,9 @@ export function openGradeModal({
     ) as HTMLSelectElement;
   }
 
-  let unitsKey = getPlannedUnitsBaseKey(
-    curriculumId,
-    activeCourseId,
-    year,
-    sem,
-    type,
-    index
-  );
-  let savedUnits = getValSilent(unitsKey);
+  let activeSlotKey = getPlanSlotKey(activeCourseId, year, sem, type, index);
+  let savedEntry = getPlanEntry(curriculumId, activeSlotKey);
+  let savedUnits = savedEntry?.units;
   let unitsPlaceholder =
     defaultUnits != null && String(defaultUnits) !== ""
       ? `${defaultUnits}`
@@ -141,15 +135,7 @@ export function openGradeModal({
     value: savedUnits != null ? String(savedUnits) : "",
   }) as HTMLInputElement;
 
-  let nonGpaKey = getPlannedNonGpaBaseKey(
-    curriculumId,
-    activeCourseId,
-    year,
-    sem,
-    type,
-    index
-  );
-  let savedNonGpa = getValSilent(nonGpaKey);
+  let savedNonGpa = savedEntry?.isNonGpa;
   let initialNonGpa =
     typeof savedNonGpa === "boolean" ? savedNonGpa : Boolean(isNonGpa);
 
@@ -236,29 +222,17 @@ export function openGradeModal({
           let chosenOpt = groupCourses.find(
             (o) => String(o.courseId) === String(chosenId)
           );
-          let uKey = getPlannedUnitsBaseKey(
+          let entry = getPlanEntry(
             curriculumId,
-            chosenId,
-            year,
-            sem,
-            type,
-            index
+            getPlanSlotKey(chosenId, year, sem, type, index)
           );
-          let uVal = getValSilent(uKey);
-          unitsInput.value = uVal != null ? String(uVal) : "";
+          unitsInput.value = entry?.units != null ? String(entry.units) : "";
           unitsInput.placeholder =
             chosenOpt?.units != null ? `${chosenOpt.units}` : "N/A";
-          let ngKey = getPlannedNonGpaBaseKey(
-            curriculumId,
-            chosenId,
-            year,
-            sem,
-            type,
-            index
-          );
-          let ngVal = getValSilent(ngKey);
           nonGpaCheckbox.checked =
-            typeof ngVal === "boolean" ? ngVal : Boolean(chosenOpt?.isNonGpa);
+            typeof entry?.isNonGpa === "boolean"
+              ? entry.isNonGpa
+              : Boolean(chosenOpt?.isNonGpa);
         });
       }
 
@@ -271,77 +245,33 @@ export function openGradeModal({
         if (hasGroupOptions && groupCourses) {
           for (const opt of groupCourses) {
             if (String(opt.courseId) !== String(selectedCourseId)) {
-              removeVal(
-                getPlannedGradeBaseKey(
-                  curriculumId,
-                  opt.courseId,
-                  year,
-                  sem,
-                  type,
-                  index
-                )
-              );
-              removeVal(
-                getPlannedUnitsBaseKey(
-                  curriculumId,
-                  opt.courseId,
-                  year,
-                  sem,
-                  type,
-                  index
-                )
-              );
-              removeVal(
-                getPlannedNonGpaBaseKey(
-                  curriculumId,
-                  opt.courseId,
-                  year,
-                  sem,
-                  type,
-                  index
-                )
+              deletePlanEntry(
+                curriculumId,
+                getPlanSlotKey(opt.courseId, year, sem, type, index)
               );
             }
           }
         }
 
-        let gradeKey = getPlannedGradeBaseKey(
-          curriculumId,
+        let targetSlotKey = getPlanSlotKey(
           selectedCourseId,
           year,
           sem,
           type,
           index
         );
-        let targetUnitsKey = getPlannedUnitsBaseKey(
-          curriculumId,
-          selectedCourseId,
-          year,
-          sem,
-          type,
-          index
-        );
-        let targetNonGpaKey = getPlannedNonGpaBaseKey(
-          curriculumId,
-          selectedCourseId,
-          year,
-          sem,
-          type,
-          index
-        );
-        if (gradeVal) {
-          setVal(gradeKey, gradeVal);
-        } else {
-          removeVal(gradeKey);
-        }
         let rawUnits = unitsInput.value.trim();
         let parsedUnits = parseFloat(rawUnits);
-        if (rawUnits !== "" && !isNaN(parsedUnits) && parsedUnits >= 0) {
-          setVal(targetUnitsKey, parsedUnits);
-        } else {
-          removeVal(targetUnitsKey);
-        }
-        setVal(targetNonGpaKey, nonGpaCheckbox.checked);
+        let unitsVal =
+          rawUnits !== "" && !isNaN(parsedUnits) && parsedUnits >= 0
+            ? parsedUnits
+            : undefined;
+
+        updatePlanEntry(curriculumId, targetSlotKey, {
+          grade: gradeVal || undefined,
+          units: unitsVal,
+          isNonGpa: nonGpaCheckbox.checked,
+        });
         if (onSave) {
           onSave();
         }
@@ -543,8 +473,8 @@ export function openPlanModal({
         let codeVal = searchInput.value.trim();
         if (codeVal) {
           let curriculumId = selectedCurriculum?.curriculum_id || 0;
-          let plannedKey = `planned_course_${curriculumId}_${year}_${sem}_${type}_${index}`;
-          setVal(plannedKey, codeVal);
+          let slotKey = getPlanSlotKey("", year, sem, type, index);
+          updatePlanEntry(curriculumId, slotKey, { courseCode: codeVal });
 
           if (onSave) {
             onSave();

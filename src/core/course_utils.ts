@@ -2,9 +2,10 @@
  * Course, grade, GWA, curriculum, and student metadata utility functions.
  */
 
-import { getValSilent, getAllEntries } from "./globals.js";
+import { getValSilent } from "./globals.js";
 import { StorageKeys } from "./storage_keys.js";
 import { getCurriculumChecklist } from "#features/academic_career/plan/curriculum_checklist.js";
+import { getPlanData } from "#features/academic_career/plan/plan_storage.js";
 import type {
   Curriculum,
   CurriculumCourseItem,
@@ -639,82 +640,55 @@ export function prepareGradesData(
     };
 
     let plannedCourses: GradeEntry[] = [];
-    const allEntries = getAllEntries();
-    const plannedCoursePrefix = `planned_course_${curriculumId}_`;
-    const plannedGradeCoursePrefix = `planned_grade_${curriculumId}_course_`;
+    const planData = getPlanData(curriculumId);
 
-    for (const entry of allEntries) {
-      if (entry.key && entry.key.startsWith(plannedCoursePrefix)) {
-        let suffix = entry.key.replace(plannedCoursePrefix, "");
-        let gradeKey = `planned_grade_${curriculumId}_${suffix}`;
-        let customGrade = getValSilent(gradeKey);
-        let courseCode = entry.value;
-        if (courseCode && customGrade && String(customGrade).trim() !== "") {
-          let courseMeta = resolveCourseMeta(String(courseCode), null);
-          let customUnits = getValSilent(
-            `planned_units_${curriculumId}_${suffix}`
-          );
-          let parsedCustomUnits = parseFloat(String(customUnits));
-          let resolvedUnits =
-            customUnits != null &&
-            String(customUnits) !== "" &&
-            !isNaN(parsedCustomUnits)
-              ? parsedCustomUnits
-              : courseMeta.units;
-          let customNonGpa = getValSilent(
-            `planned_nongpa_${curriculumId}_${suffix}`
-          );
-          plannedCourses.push({
-            course_id: ("planned_" + suffix) as unknown as number,
-            unit_taken: String(resolvedUnits),
-            grade: String(customGrade).trim(),
-            ...(typeof customNonGpa === "boolean"
-              ? { is_non_gpa: customNonGpa }
-              : {}),
-            course: {
-              course_code: courseMeta.courseCode,
-              title: courseMeta.title,
-              units: resolvedUnits,
-            },
-          } as GradeEntry);
-        }
+    for (const [slotKey, entry] of Object.entries(planData)) {
+      if (!entry || !entry.grade || String(entry.grade).trim() === "") {
+        continue;
       }
-    }
 
-    for (const entry of allEntries) {
-      if (entry.key && entry.key.startsWith(plannedGradeCoursePrefix)) {
-        let suffix = entry.key.replace(plannedGradeCoursePrefix, "");
-        let courseId = suffix.split("_")[0];
-        let customGrade = entry.value;
-        if (customGrade && String(customGrade).trim() !== "") {
-          let courseMeta = resolveCourseMeta("", courseId);
-          let customUnits = getValSilent(
-            `planned_units_${curriculumId}_course_${suffix}`
-          );
-          let parsedCustomUnits = parseFloat(String(customUnits));
-          let resolvedUnits =
-            customUnits != null &&
-            String(customUnits) !== "" &&
-            !isNaN(parsedCustomUnits)
-              ? parsedCustomUnits
-              : courseMeta.units;
-          let customNonGpa = getValSilent(
-            `planned_nongpa_${curriculumId}_course_${suffix}`
-          );
-          plannedCourses.push({
-            course_id: courseId as unknown as number,
-            unit_taken: String(resolvedUnits),
-            grade: String(customGrade).trim(),
-            ...(typeof customNonGpa === "boolean"
-              ? { is_non_gpa: customNonGpa }
-              : {}),
-            course: {
-              course_code: courseMeta.courseCode,
-              title: courseMeta.title,
-              units: resolvedUnits,
-            },
-          } as GradeEntry);
+      if (slotKey.startsWith("slot:")) {
+        if (!entry.courseCode) {
+          continue;
         }
+        let courseMeta = resolveCourseMeta(String(entry.courseCode), null);
+        let resolvedUnits =
+          entry.units !== undefined && !isNaN(entry.units)
+            ? entry.units
+            : courseMeta.units;
+        plannedCourses.push({
+          course_id: ("planned_" + slotKey) as unknown as number,
+          unit_taken: String(resolvedUnits),
+          grade: String(entry.grade).trim(),
+          ...(typeof entry.isNonGpa === "boolean"
+            ? { is_non_gpa: entry.isNonGpa }
+            : {}),
+          course: {
+            course_code: courseMeta.courseCode,
+            title: courseMeta.title,
+            units: resolvedUnits,
+          },
+        } as GradeEntry);
+      } else if (slotKey.startsWith("course:")) {
+        let courseId = slotKey.split(":")[1];
+        let courseMeta = resolveCourseMeta("", courseId);
+        let resolvedUnits =
+          entry.units !== undefined && !isNaN(entry.units)
+            ? entry.units
+            : courseMeta.units;
+        plannedCourses.push({
+          course_id: courseId as unknown as number,
+          unit_taken: String(resolvedUnits),
+          grade: String(entry.grade).trim(),
+          ...(typeof entry.isNonGpa === "boolean"
+            ? { is_non_gpa: entry.isNonGpa }
+            : {}),
+          course: {
+            course_code: courseMeta.courseCode,
+            title: courseMeta.title,
+            units: resolvedUnits,
+          },
+        } as GradeEntry);
       }
     }
 

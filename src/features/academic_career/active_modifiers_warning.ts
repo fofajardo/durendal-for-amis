@@ -3,7 +3,8 @@
  * datasets, planned grades, and hidden courses).
  */
 
-import { getValSilent, getAllEntries } from "#core/globals.js";
+import { getValSilent } from "#core/globals.js";
+import { getPlanData } from "./plan/plan_storage.js";
 import { StorageKeys } from "#core/storage_keys.js";
 import { Icon } from "#core/ui.js";
 import van from "vanjs-core";
@@ -38,14 +39,10 @@ export function renderActiveModifiersWarning() {
 
   let plannedGradesCount = 0;
   if (selectedCurriculum) {
-    const allEntries = getAllEntries();
-    const plannedGradePrefix = `planned_grade_${curriculumId}_`;
-    for (const entry of allEntries) {
-      if (entry.key && entry.key.startsWith(plannedGradePrefix)) {
-        let val = entry.value;
-        if (val && String(val).trim() !== "") {
-          plannedGradesCount++;
-        }
+    const planData = getPlanData(curriculumId);
+    for (const entry of Object.values(planData)) {
+      if (entry?.grade && String(entry.grade).trim() !== "") {
+        plannedGradesCount++;
       }
     }
   }

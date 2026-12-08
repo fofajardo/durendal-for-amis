@@ -3,8 +3,8 @@
  * options, elective placeholders, planned courses, and student grade history.
  */
 
-import { getValSilent, getAllEntries } from "#core/globals.js";
-import { getPlannedGradeBaseKey } from "./plan_storage.js";
+import { getValSilent } from "#core/globals.js";
+import { getPlanData, getPlanSlotKey } from "./plan_storage.js";
 import {
   isPlaceholderSlot,
   pairHkCourses,
@@ -294,15 +294,12 @@ export function getCurriculumChecklist(
     }
   }
 
+  const planData = planMode ? getPlanData(curriculumId) : {};
+
   for (const cc of unmatchedSpecificRequired) {
     let courseId = cc.course?.course_id || cc.course_id;
-    let plannedGradeKey = getPlannedGradeBaseKey(
-      curriculumId,
-      courseId,
-      cc.year,
-      cc.sem
-    );
-    let plannedGrade = planMode ? getValSilent(plannedGradeKey) : null;
+    let slotKey = getPlanSlotKey(courseId, cc.year, cc.sem);
+    let plannedGrade = planMode ? planData[slotKey]?.grade || null : null;
 
     checklist.push({
       cc: cc,
@@ -511,19 +508,19 @@ export function getCurriculumChecklist(
   if (planMode) {
     for (const slot of placeholderRequiredSlots) {
       if (slot.slotIndex !== undefined && slot.slotIndex !== null) {
-        let year = slot.cc.year;
-        let sem = slot.cc.sem;
-        let type = slot.type;
-        let slotIndex = slot.slotIndex;
-        let plannedKey = `planned_course_${curriculumId}_${year}_${sem}_${type}_${slotIndex}`;
-        let plannedCourseCode = getValSilent(plannedKey);
-        if (plannedCourseCode) {
-          slot.plannedCourseCode = plannedCourseCode;
+        let slotKey = getPlanSlotKey(
+          "",
+          slot.cc.year,
+          slot.cc.sem,
+          slot.type,
+          slot.slotIndex
+        );
+        let entry = planData[slotKey];
+        if (entry?.courseCode) {
+          slot.plannedCourseCode = entry.courseCode;
         }
-        let plannedGradeKey = `planned_grade_${curriculumId}_${year}_${sem}_${type}_${slotIndex}`;
-        let plannedGrade = getValSilent(plannedGradeKey);
-        if (plannedGrade) {
-          slot.plannedGrade = plannedGrade;
+        if (entry?.grade) {
+          slot.plannedGrade = entry.grade;
         }
       }
     }
@@ -652,26 +649,21 @@ export function getCurriculumChecklist(
   // Load all planned courses from storage for this curriculum
   let allPlanned = [];
   if (planMode) {
-    const allEntries = getAllEntries();
-    const plannedCoursePrefix = `planned_course_${curriculumId}_`;
-    for (const entry of allEntries) {
-      if (entry.key && entry.key.startsWith(plannedCoursePrefix)) {
-        let parts = entry.key.replace(plannedCoursePrefix, "").split("_");
+    for (const [slotKey, entry] of Object.entries(planData)) {
+      if (slotKey.startsWith("slot:") && entry?.courseCode) {
+        let parts = slotKey.slice("slot:".length).split(":");
         if (parts.length >= 4) {
           let year = parts[0];
           let sem = parts[1];
-          let type = parts.slice(2, parts.length - 1).join("_");
-          let slotIndex = parseInt(parts[parts.length - 1]);
-          let courseCode = entry.value;
-          if (courseCode) {
-            allPlanned.push({
-              year: year,
-              sem: sem,
-              type: type,
-              slotIndex: slotIndex,
-              courseCode: String(courseCode).trim(),
-            });
-          }
+          let type = parts[2];
+          let slotIndex = parseInt(parts[3]);
+          allPlanned.push({
+            year: year,
+            sem: sem,
+            type: type,
+            slotIndex: slotIndex,
+            courseCode: String(entry.courseCode).trim(),
+          });
         }
       }
     }

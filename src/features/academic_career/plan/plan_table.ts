@@ -2,7 +2,6 @@
  * @file Curriculum checklist table builder and cell renderers for the Plan tab.
  */
 
-import { getValSilent } from "#core/globals.js";
 import {
   hasGePrefix,
   cleanCourseTitle,
@@ -11,9 +10,8 @@ import {
 import { groupChecklistCourses } from "./curriculum_checklist.js";
 import {
   formatPlanModeGrade,
-  getPlannedGradeBaseKey,
-  getPlannedNonGpaBaseKey,
-  getPlannedUnitsBaseKey,
+  getPlanData,
+  getPlanSlotKey,
   isGradeIgnored,
 } from "./plan_storage.js";
 import { Icon } from "#core/ui.js";
@@ -225,6 +223,7 @@ function buildPlanRows(
   opts: PlanTableOptions
 ): PlanRow[] {
   const { planMode, showGradesInsteadOfUnits } = opts;
+  const planData = planMode ? getPlanData(opts.curriculumId) : {};
   let data: PlanRow[] = [];
 
   for (let term of filteredTerms) {
@@ -280,40 +279,24 @@ function buildPlanRows(
       }
 
       let u = parseUnits(item.cc?.course?.units, item.gradeUnits);
-      if (planMode && !item.isCompleted) {
-        let unitsOverrideKey = getPlannedUnitsBaseKey(
-          opts.curriculumId,
-          item.courseId,
-          item.cc?.year,
-          item.cc?.sem,
-          item.placeholderType,
-          item.slotIndex
-        );
-        let unitsOverride = getValSilent(unitsOverrideKey);
-        let parsedOverride = parseFloat(String(unitsOverride));
-        if (
-          unitsOverride != null &&
-          String(unitsOverride) !== "" &&
-          !isNaN(parsedOverride)
-        ) {
-          u = parsedOverride;
-        }
-      }
       let courseId = item.cc?.course?.course_id || 0;
       let isNonGpa = isNonGpaCourse(courseId);
       if (planMode && !item.isCompleted) {
-        let nonGpaOverride = getValSilent(
-          getPlannedNonGpaBaseKey(
-            opts.curriculumId,
-            item.courseId,
-            item.cc?.year,
-            item.cc?.sem,
-            item.placeholderType,
-            item.slotIndex
-          )
-        );
-        if (typeof nonGpaOverride === "boolean") {
-          isNonGpa = nonGpaOverride;
+        let entry =
+          planData[
+            getPlanSlotKey(
+              item.courseId,
+              item.cc?.year,
+              item.cc?.sem,
+              item.placeholderType,
+              item.slotIndex
+            )
+          ];
+        if (entry?.units !== undefined && !isNaN(entry.units)) {
+          u = entry.units;
+        }
+        if (typeof entry?.isNonGpa === "boolean") {
+          isNonGpa = entry.isNonGpa;
         }
       }
       if (isNonGpa) {
@@ -431,33 +414,16 @@ function buildPlanRows(
         });
         if (planMode) {
           for (const opt of groupCourseOptions) {
-            let gKey = getPlannedGradeBaseKey(
-              opts.curriculumId,
-              opt.courseId,
-              term.year,
-              term.sem
-            );
-            let savedGrade = getValSilent(gKey);
-            if (savedGrade) {
-              groupPlannedGrade = String(savedGrade);
+            let entry =
+              planData[getPlanSlotKey(opt.courseId, term.year, term.sem)];
+            if (entry?.grade) {
+              groupPlannedGrade = String(entry.grade);
               plannedGroupCourseId = opt.courseId;
               courseId = Number(opt.courseId) || courseId;
-              u = opt.units;
-              let uKey = getPlannedUnitsBaseKey(
-                opts.curriculumId,
-                opt.courseId,
-                term.year,
-                term.sem
-              );
-              let uOverride = getValSilent(uKey);
-              let parsedOverride = parseFloat(String(uOverride));
-              if (
-                uOverride != null &&
-                String(uOverride) !== "" &&
-                !isNaN(parsedOverride)
-              ) {
-                u = parsedOverride;
-              }
+              u =
+                entry.units !== undefined && !isNaN(entry.units)
+                  ? entry.units
+                  : opt.units;
               break;
             }
           }
@@ -466,16 +432,10 @@ function buildPlanRows(
 
       let isNonGpa = isNonGpaCourse(courseId);
       if (planMode && !group.isCompleted && plannedGroupCourseId) {
-        let nonGpaOverride = getValSilent(
-          getPlannedNonGpaBaseKey(
-            opts.curriculumId,
-            plannedGroupCourseId,
-            term.year,
-            term.sem
-          )
-        );
-        if (typeof nonGpaOverride === "boolean") {
-          isNonGpa = nonGpaOverride;
+        let entry =
+          planData[getPlanSlotKey(plannedGroupCourseId, term.year, term.sem)];
+        if (typeof entry?.isNonGpa === "boolean") {
+          isNonGpa = entry.isNonGpa;
         }
       }
       if (isNonGpa) {
@@ -771,15 +731,14 @@ function renderActionsCell(
         )
       );
     } else if (!cellActions.isPlaceholder || cellActions.plannedCourseCode) {
-      let gradeKey = getPlannedGradeBaseKey(
-        curriculumId,
+      let slotKey = getPlanSlotKey(
         cellActions.courseId,
         cellActions.year,
         cellActions.sem,
         cellActions.placeholderType,
         cellActions.slotIndex
       );
-      let currentGrade = getValSilent(gradeKey) || "";
+      let currentGrade = getPlanData(curriculumId)[slotKey]?.grade || "";
       let iconColor = currentGrade ? "damis-text-warn" : "";
 
       actionsChildren.push(
