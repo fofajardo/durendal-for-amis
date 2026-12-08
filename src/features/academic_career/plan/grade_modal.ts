@@ -202,7 +202,7 @@ export function openGradeModal({
   const footerNode = div({ class: "damis-modal-actions" }, cancelBtn, saveBtn);
 
   openModal({
-    title: "Set Planned Grade",
+    title: "Set planned grade",
     maxWidth: "24rem",
     body: bodyNode,
     footer: footerNode,

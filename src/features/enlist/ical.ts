@@ -438,7 +438,10 @@ export async function createCalendarFrom(
   customTermDates?: { startDate?: string; endDate?: string } | null
 ): Promise<string | null> {
   if (!aEnlistments || aEnlistments.length === 0) {
-    await showAlert("No enlisted classes found.", "Error");
+    await showAlert(
+      "No enlisted classes found for this term.",
+      "Nothing to export"
+    );
     return null;
   }
 

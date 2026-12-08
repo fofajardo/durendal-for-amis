@@ -201,7 +201,7 @@ export async function selectCurriculum(
   setVal(StorageKeys.SELECTED_CURRICULUM, JSON.stringify(curriculumObj));
 
   await showAlert(
-    `Curriculum successfully set to: ${curriculumObj.name}!`,
-    "Success"
+    `Selected curriculum set to ${curriculumObj.name}.`,
+    "Curriculum updated"
   );
 }

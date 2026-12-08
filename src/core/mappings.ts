@@ -150,7 +150,10 @@ export function matchesEndpoint(
   } else if (matchType === "endsWith") {
     return url.endsWith(pattern as string);
   }
-  showAlert("Something went horribly wrong in matchesEndpoint!", "Error");
+  showAlert(
+    `Unknown endpoint match type: ${matchType}.`,
+    "Endpoint match error"
+  );
   throw new Error(`Unknown match type: ${matchType}`);
 }
 

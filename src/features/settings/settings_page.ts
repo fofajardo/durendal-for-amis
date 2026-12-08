@@ -101,9 +101,9 @@ function renderSettingsPage(pageEl: HTMLElement) {
           );
 
           openModal({
-            title: "Clear All Cache",
+            title: "Clear all cache?",
             body: p(
-              "Are you sure you want to clear all cached storage entries? This action cannot be undone."
+              "This deletes all cached storage entries. This can't be undone."
             ),
             footer: div(
               { class: "damis-modal-actions" },

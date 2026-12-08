@@ -40,15 +40,15 @@ export function openPlanModal({
   gradesRaw,
   onSave,
 }: OpenPlanModalOptions) {
-  let modalTitle = "Plan Course";
+  let modalTitle = "Plan course";
   if (type === "GE_ELECTIVE") {
-    modalTitle = "Plan GE Elective Course";
+    modalTitle = "Plan GE elective";
   } else if (type === "ELECTIVE") {
-    modalTitle = "Plan Elective Course";
+    modalTitle = "Plan elective course";
   } else if (type === "MAJOR") {
-    modalTitle = "Plan Major Course";
+    modalTitle = "Plan major course";
   } else if (type === "SPECIALIZED") {
-    modalTitle = "Plan Specialized Course";
+    modalTitle = "Plan specialized course";
   }
 
   const searchInput = input({

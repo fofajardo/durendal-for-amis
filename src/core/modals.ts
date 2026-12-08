@@ -61,7 +61,7 @@ export interface OpenModalOptions {
  */
 export function showAlert(
   message: string,
-  title: string = "Notification"
+  title: string = "Notice"
 ): Promise<void> {
   return new Promise<void>((resolve) => {
     let dialog: HTMLDialogElement;
@@ -118,7 +118,8 @@ export function showAlert(
  */
 export function showConfirm(
   message: string,
-  title: string = "Confirmation"
+  title: string = "Confirm action?",
+  confirmLabel: string = "Confirm"
 ): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     let dialog: HTMLDialogElement;
@@ -147,7 +148,7 @@ export function showConfirm(
           closeDialog(true);
         },
       },
-      "Confirm"
+      confirmLabel
     );
 
     dialog = vanDialog(

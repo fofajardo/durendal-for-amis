@@ -392,8 +392,8 @@ export function renderCalendarContent(container: HTMLElement) {
         onClick: async () => {
           if (!classes || classes.length === 0) {
             await showAlert(
-              "No enlisted classes found for this term to export.",
-              "Warning"
+              "No enlisted classes found for this term.",
+              "Nothing to export"
             );
             return;
           }
@@ -419,8 +419,8 @@ export function renderCalendarContent(container: HTMLElement) {
         onClick: async () => {
           if (!classes || classes.length === 0) {
             await showAlert(
-              "No enlisted classes found for this term to export.",
-              "Warning"
+              "No enlisted classes found for this term.",
+              "Nothing to export"
             );
             return;
           }
@@ -451,8 +451,8 @@ export function renderCalendarContent(container: HTMLElement) {
         onClick: async () => {
           if (!classes || classes.length === 0) {
             await showAlert(
-              "No enlisted classes found for this term to export.",
-              "Warning"
+              "No enlisted classes found for this term.",
+              "Nothing to export"
             );
             return;
           }
@@ -480,8 +480,8 @@ export function renderCalendarContent(container: HTMLElement) {
         onClick: async () => {
           if (!classes || classes.length === 0) {
             await showAlert(
-              "No enlisted classes found for this term to export.",
-              "Warning"
+              "No enlisted classes found for this term.",
+              "Nothing to export"
             );
             return;
           }

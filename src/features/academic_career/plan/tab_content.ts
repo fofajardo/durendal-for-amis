@@ -138,8 +138,9 @@ export function renderPlanTab(
     },
     onResetPlanData: () => {
       showConfirm(
-        "This will remove planned courses, planned grades, and plan mode preferences for the selected curriculum. This action cannot be undone.",
-        "Reset Plan Data"
+        "This removes all planned courses, planned grades, and Plan Mode preferences for this curriculum. This can't be undone.",
+        "Reset plan data?",
+        "Reset"
       ).then(function (confirmed) {
         if (confirmed) {
           resetPlanData(curriculumId);
@@ -149,7 +150,9 @@ export function renderPlanTab(
     },
     onClearCurriculum: () => {
       showConfirm(
-        "Are you sure you want to clear your selected curriculum? This will reset the remaining courses checklist."
+        "This clears your selected curriculum and resets the course checklist.",
+        "Clear curriculum?",
+        "Clear"
       ).then(function (confirmed) {
         if (confirmed) {
           removeVal(StorageKeys.SELECTED_CURRICULUM_ID);
