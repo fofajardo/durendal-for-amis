@@ -13,6 +13,7 @@ import {
   getPlanData,
   getPlanSlotKey,
   isGradeIgnored,
+  parseUnits,
   type PlanDataMap,
 } from "./plan_storage.js";
 import { Icon } from "#core/ui.js";
@@ -86,25 +87,6 @@ function formatSlotIndex(slotIndex: number | undefined | null): string {
     return String(slotIndex);
   }
   return "";
-}
-
-function parseUnits(
-  primary: string | number | null | undefined,
-  fallback: string | number | null | undefined
-): number {
-  let rawUnits = primary;
-  if (
-    rawUnits === null ||
-    rawUnits === undefined ||
-    isNaN(parseFloat(String(rawUnits)))
-  ) {
-    rawUnits = fallback;
-  }
-  let u = parseFloat(String(rawUnits));
-  if (isNaN(u)) {
-    return 3;
-  }
-  return u;
 }
 
 function renderPlaceholderInlineActions(item: ChecklistCourseStandalone) {

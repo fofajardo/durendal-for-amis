@@ -15,7 +15,9 @@ import { refreshAcademicCareer } from "#features/academic_career/academic_career
 import {
   clearPlannedCourse,
   getActiveGradesData,
+  removeIgnoredGrade,
   resetPlanData,
+  toggleIgnoredGrade,
 } from "./plan_storage.js";
 import { renderProgressCard } from "./progress_card.js";
 import { renderToolsCard } from "./tools_card.js";
@@ -203,32 +205,22 @@ export function renderPlanTab(
         }
       });
     } else if (hideBtn) {
-      let courseId = hideBtn.getAttribute("data-course-id");
-      let termCode = hideBtn.getAttribute("data-term-code");
-      let grade = hideBtn.getAttribute("data-grade") || "";
-      let key = courseId + "_" + termCode + "_" + grade;
-      let legacyKey = courseId + "_" + termCode;
-
-      if (ignoredList.includes(key) || ignoredList.includes(legacyKey)) {
-        ignoredList = ignoredList.filter(function (k) {
-          return k !== key && k !== legacyKey;
-        });
-      } else {
-        ignoredList.push(key);
-      }
-      setVal(ignoredKey, JSON.stringify(ignoredList));
+      ignoredList = toggleIgnoredGrade(
+        curriculumId,
+        ignoredList,
+        hideBtn.getAttribute("data-course-id"),
+        hideBtn.getAttribute("data-term-code"),
+        hideBtn.getAttribute("data-grade") || ""
+      );
       refreshAcademicCareer();
     } else if (restoreBtn) {
-      let courseId = restoreBtn.getAttribute("data-course-id");
-      let termCode = restoreBtn.getAttribute("data-term-code");
-      let grade = restoreBtn.getAttribute("data-grade") || "";
-      let key = courseId + "_" + termCode + "_" + grade;
-      let legacyKey = courseId + "_" + termCode;
-
-      ignoredList = ignoredList.filter(function (k) {
-        return k !== key && k !== legacyKey;
-      });
-      setVal(ignoredKey, JSON.stringify(ignoredList));
+      ignoredList = removeIgnoredGrade(
+        curriculumId,
+        ignoredList,
+        restoreBtn.getAttribute("data-course-id"),
+        restoreBtn.getAttribute("data-term-code"),
+        restoreBtn.getAttribute("data-grade") || ""
+      );
       refreshAcademicCareer();
     }
   });

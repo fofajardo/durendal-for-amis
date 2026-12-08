@@ -9,6 +9,7 @@ import {
   prepareGradesData,
 } from "#core/course_utils.js";
 import { groupChecklistCourses } from "./curriculum_checklist.js";
+import { parseUnits } from "./plan_storage.js";
 import { renderEmptyState } from "#core/ui.js";
 import van from "vanjs-core";
 import type {
@@ -123,18 +124,7 @@ export function updateHonorsCalculator({
   for (let term of grouped) {
     for (let standalone of term.standalone) {
       if (!standalone.isCompleted && !standalone.plannedGrade) {
-        let rawUnits = standalone.cc?.course?.units;
-        if (
-          rawUnits === null ||
-          rawUnits === undefined ||
-          isNaN(parseFloat(String(rawUnits)))
-        ) {
-          rawUnits = standalone.gradeUnits;
-        }
-        let u = parseFloat(String(rawUnits));
-        if (isNaN(u)) {
-          u = 3;
-        }
+        let u = parseUnits(standalone.cc?.course?.units, standalone.gradeUnits);
         let courseId = standalone.cc?.course?.course_id || 0;
         if (!isNonGpaCourse(courseId)) {
           remainingGradedUnits += u;
@@ -146,18 +136,7 @@ export function updateHonorsCalculator({
       let group = term.groups[groupId];
       if (!group.isCompleted && group.courses && group.courses.length > 0) {
         let firstCourse = group.courses[0];
-        let rawUnits = firstCourse.course?.units;
-        if (
-          rawUnits === null ||
-          rawUnits === undefined ||
-          isNaN(parseFloat(String(rawUnits)))
-        ) {
-          rawUnits = group.gradeUnits ?? undefined;
-        }
-        let u = parseFloat(String(rawUnits));
-        if (isNaN(u)) {
-          u = 3;
-        }
+        let u = parseUnits(firstCourse.course?.units, group.gradeUnits);
         let courseId =
           firstCourse.course_id || firstCourse.course?.course_id || 0;
         if (!isNonGpaCourse(courseId)) {

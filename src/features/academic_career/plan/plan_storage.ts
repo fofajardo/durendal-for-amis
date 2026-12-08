@@ -152,6 +152,68 @@ export function formatPlanModeGrade(
 }
 
 /**
+ * Parses a numeric unit count from `primary`, falling back to `fallback` and then `defaultVal`.
+ */
+export function parseUnits(
+  primary: string | number | null | undefined,
+  fallback?: string | number | null,
+  defaultVal = 3
+): number {
+  let rawUnits = primary;
+  if (
+    rawUnits === null ||
+    rawUnits === undefined ||
+    isNaN(parseFloat(String(rawUnits)))
+  ) {
+    rawUnits = fallback;
+  }
+  let u = parseFloat(String(rawUnits));
+  if (isNaN(u)) {
+    return defaultVal;
+  }
+  return u;
+}
+
+/**
+ * Toggles a `(courseId, termCode, grade)` entry in the curriculum's ignored grades list.
+ */
+export function toggleIgnoredGrade(
+  curriculumId: string | number,
+  ignoredList: string[],
+  courseId: string | number | null,
+  termCode: string | number | null,
+  grade = ""
+): string[] {
+  let key = `${courseId}_${termCode}_${grade}`;
+  let legacyKey = `${courseId}_${termCode}`;
+  let next: string[];
+  if (ignoredList.includes(key) || ignoredList.includes(legacyKey)) {
+    next = ignoredList.filter((k) => k !== key && k !== legacyKey);
+  } else {
+    next = [...ignoredList, key];
+  }
+  setVal(`ignored_grades_${curriculumId}`, JSON.stringify(next));
+  return next;
+}
+
+/**
+ * Removes a `(courseId, termCode, grade)` entry from the curriculum's ignored grades list.
+ */
+export function removeIgnoredGrade(
+  curriculumId: string | number,
+  ignoredList: string[],
+  courseId: string | number | null,
+  termCode: string | number | null,
+  grade = ""
+): string[] {
+  let key = `${courseId}_${termCode}_${grade}`;
+  let legacyKey = `${courseId}_${termCode}`;
+  let next = ignoredList.filter((k) => k !== key && k !== legacyKey);
+  setVal(`ignored_grades_${curriculumId}`, JSON.stringify(next));
+  return next;
+}
+
+/**
  * Checks whether a `(courseId, termCode, grade)` tuple is present in `ignoredList`
  * under either the current `<id>_<term>_<grade>` or legacy `<id>_<term>` key format.
  */
