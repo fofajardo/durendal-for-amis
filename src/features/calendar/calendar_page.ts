@@ -5,7 +5,7 @@
 import { getValSilent, setVal, getAllEntries } from "#core/globals.js";
 import { StorageKeys } from "#core/storage_keys.js";
 import { showAlert } from "#core/modals.js";
-import { renderEmptyState, Icon } from "#core/ui.js";
+import { createDropdown, renderEmptyState, Icon } from "#core/ui.js";
 import {
   createCalendarFrom,
   getCachedTermDates,
@@ -357,53 +357,129 @@ export function renderCalendarContent(container: HTMLElement) {
 
   let termDates = getCachedTermDates(selectedTermId);
 
-  const dropdownTrigger = button(
-    { id: "damis-cal-export-trigger", class: "damis-btn damis-btn-primary" },
-    Icon({ icon: "mdi:download", width: "16", height: "16" }),
-    span("Export"),
-    Icon({ icon: "mdi:chevron-down", width: "16", height: "16" })
-  );
-
-  const downloadPngBtn = button(
-    { id: "damis-download-png-btn", class: "damis-dropdown-item" },
-    Icon({ icon: "mdi:image", width: "16", height: "16" }),
-    span("Download PNG")
-  );
-
-  const downloadIcalBtn = button(
-    { id: "damis-download-ical-btn", class: "damis-dropdown-item" },
-    Icon({ icon: "mdi:calendar", width: "16", height: "16" }),
-    span("Download iCal (.ics)")
-  );
-
-  const addToGcalBtn = button(
-    { id: "damis-export-gcal-btn", class: "damis-dropdown-item" },
-    Icon({ icon: "mdi:calendar-plus", width: "16", height: "16" }),
-    span("Add to Google Calendar")
-  );
-
-  const printCalBtn = button(
-    { id: "damis-print-cal-btn", class: "damis-dropdown-item" },
-    Icon({ icon: "mdi:printer", width: "16", height: "16" }),
-    span("Print")
-  );
-
-  const dropdownMenu = div(
-    { class: "damis-dropdown-menu", id: "damis-cal-export-menu" },
-    downloadPngBtn,
-    downloadIcalBtn,
-    addToGcalBtn,
-    printCalBtn
-  );
+  const exportDropdown = createDropdown({
+    id: "damis-cal-export-dropdown",
+    triggerId: "damis-cal-export-trigger",
+    menuId: "damis-cal-export-menu",
+    label: "Export",
+    icon: "mdi:download",
+    items: [
+      {
+        id: "damis-download-png-btn",
+        label: "Download PNG",
+        icon: "mdi:image",
+        onClick: async () => {
+          if (!classes || classes.length === 0) {
+            await showAlert(
+              "No enlisted classes found for this term to export.",
+              "Warning"
+            );
+            return;
+          }
+          const timetableElement = container.querySelector<HTMLElement>(
+            ".damis-cal-timetable-card"
+          );
+          const termInfo = availableTerms.find(
+            (t) => t.term_id === selectedTermId
+          );
+          const termLabel = termInfo
+            ? termInfo.label
+            : `Term ${selectedTermId}`;
+          await exportCalendarAsPng({
+            timetableElement,
+            termLabel,
+          });
+        },
+      },
+      {
+        id: "damis-download-ical-btn",
+        label: "Download iCal (.ics)",
+        icon: "mdi:calendar",
+        onClick: async () => {
+          if (!classes || classes.length === 0) {
+            await showAlert(
+              "No enlisted classes found for this term to export.",
+              "Warning"
+            );
+            return;
+          }
+          const currentDates = {
+            startDate: startInput.value || termDates.startDate,
+            endDate: endInput.value || termDates.endDate,
+          };
+          const icsContent = await createCalendarFrom(classes, currentDates);
+          if (!icsContent) {
+            return;
+          }
+          const filename = `schedule-${selectedTermId}.ics`;
+          const blob = new Blob([icsContent], {
+            type: "text/calendar;charset=utf-8",
+          });
+          const downloadHref = document.createElement("a");
+          downloadHref.href = URL.createObjectURL(blob);
+          downloadHref.download = filename;
+          document.body.appendChild(downloadHref);
+          downloadHref.click();
+          document.body.removeChild(downloadHref);
+        },
+      },
+      {
+        id: "damis-export-gcal-btn",
+        label: "Add to Google Calendar",
+        icon: "mdi:calendar-plus",
+        onClick: async () => {
+          if (!classes || classes.length === 0) {
+            await showAlert(
+              "No enlisted classes found for this term to export.",
+              "Warning"
+            );
+            return;
+          }
+          const currentDates = {
+            startDate: startInput.value || termDates.startDate,
+            endDate: endInput.value || termDates.endDate,
+          };
+          const termInfo = availableTerms.find(
+            (t) => t.term_id === selectedTermId
+          );
+          const termLabel = termInfo
+            ? termInfo.label
+            : `Term ${selectedTermId}`;
+          openAddToGoogleCalendar({
+            classes,
+            customTermDates: currentDates,
+            termLabel,
+          });
+        },
+      },
+      {
+        id: "damis-print-cal-btn",
+        label: "Print",
+        icon: "mdi:printer",
+        onClick: async () => {
+          if (!classes || classes.length === 0) {
+            await showAlert(
+              "No enlisted classes found for this term to export.",
+              "Warning"
+            );
+            return;
+          }
+          const termInfo = availableTerms.find(
+            (t) => t.term_id === selectedTermId
+          );
+          const termLabel = termInfo
+            ? termInfo.label
+            : `Term ${selectedTermId}`;
+          printCalendar(classes, termLabel);
+        },
+      },
+    ],
+  });
 
   const headerWrapper = div(
     { class: "damis-page-header damis-page-header--spaced" },
     div(h1({ class: "damis-page-title" }, "Calendar")),
-    div(
-      { class: "damis-dropdown", id: "damis-cal-export-dropdown" },
-      dropdownTrigger,
-      dropdownMenu
-    )
+    exportDropdown
   );
   container.appendChild(headerWrapper);
 
@@ -516,111 +592,6 @@ export function renderCalendarContent(container: HTMLElement) {
     setTimeout(function () {
       saveDatesBtn.innerText = "Save";
     }, 1500);
-  });
-
-  // Dropdown Toggle and outside click handling
-  dropdownTrigger.addEventListener("click", function (e: MouseEvent) {
-    e.stopPropagation();
-    dropdownMenu.classList.toggle("damis-dropdown-open");
-  });
-
-  const closeDropdown = function (e: MouseEvent) {
-    if (
-      !dropdownMenu.contains(e.target as Node) &&
-      e.target !== dropdownTrigger
-    ) {
-      dropdownMenu.classList.remove("damis-dropdown-open");
-    }
-  };
-  document.addEventListener("click", closeDropdown);
-
-  // Download PNG event
-  downloadPngBtn.addEventListener("click", async function () {
-    dropdownMenu.classList.remove("damis-dropdown-open");
-    if (!classes || classes.length === 0) {
-      await showAlert(
-        "No enlisted classes found for this term to export.",
-        "Warning"
-      );
-      return;
-    }
-    const timetableElement = container.querySelector<HTMLElement>(
-      ".damis-cal-timetable-card"
-    );
-    const termInfo = availableTerms.find((t) => t.term_id === selectedTermId);
-    const termLabel = termInfo ? termInfo.label : `Term ${selectedTermId}`;
-    await exportCalendarAsPng({
-      timetableElement,
-      termLabel,
-    });
-  });
-
-  // Print event
-  printCalBtn.addEventListener("click", async function () {
-    dropdownMenu.classList.remove("damis-dropdown-open");
-    if (!classes || classes.length === 0) {
-      await showAlert(
-        "No enlisted classes found for this term to export.",
-        "Warning"
-      );
-      return;
-    }
-    const termInfo = availableTerms.find((t) => t.term_id === selectedTermId);
-    const termLabel = termInfo ? termInfo.label : `Term ${selectedTermId}`;
-    printCalendar(classes, termLabel);
-  });
-
-  // Add to Google Calendar event
-  addToGcalBtn.addEventListener("click", async function () {
-    dropdownMenu.classList.remove("damis-dropdown-open");
-    if (!classes || classes.length === 0) {
-      await showAlert(
-        "No enlisted classes found for this term to export.",
-        "Warning"
-      );
-      return;
-    }
-    const currentDates = {
-      startDate: startInput.value || termDates.startDate,
-      endDate: endInput.value || termDates.endDate,
-    };
-    const termInfo = availableTerms.find((t) => t.term_id === selectedTermId);
-    const termLabel = termInfo ? termInfo.label : `Term ${selectedTermId}`;
-    openAddToGoogleCalendar({
-      classes,
-      customTermDates: currentDates,
-      termLabel,
-    });
-  });
-
-  // Download iCal event
-  downloadIcalBtn.addEventListener("click", async function () {
-    dropdownMenu.classList.remove("damis-dropdown-open");
-    if (!classes || classes.length === 0) {
-      await showAlert(
-        "No enlisted classes found for this term to export.",
-        "Warning"
-      );
-      return;
-    }
-    const currentDates = {
-      startDate: startInput.value || termDates.startDate,
-      endDate: endInput.value || termDates.endDate,
-    };
-    const icsContent = await createCalendarFrom(classes, currentDates);
-    if (!icsContent) {
-      return;
-    }
-    const filename = `schedule-${selectedTermId}.ics`;
-    const blob = new Blob([icsContent], {
-      type: "text/calendar;charset=utf-8",
-    });
-    const downloadHref = document.createElement("a");
-    downloadHref.href = URL.createObjectURL(blob);
-    downloadHref.download = filename;
-    document.body.appendChild(downloadHref);
-    downloadHref.click();
-    document.body.removeChild(downloadHref);
   });
 
   if (!classes || classes.length === 0) {

@@ -12,7 +12,7 @@ import {
 } from "#core/course_utils.js";
 import { printGrades } from "./pdf_export.js";
 import { exportGradesAsCsv } from "./csv_export.js";
-import { renderEmptyState, Icon } from "#core/ui.js";
+import { createDropdown, renderEmptyState } from "#core/ui.js";
 import type { StudentGradeTerm } from "#types/plan.js";
 import type { GwaDataSummary } from "../term_statistics/tab_content.js";
 import van from "vanjs-core";
@@ -63,43 +63,47 @@ export function renderGradesTab(
   }
 
   // Top action header
-  const dropdownTrigger = button(
-    { id: "damis-grades-export-trigger", class: "damis-btn damis-btn-primary" },
-    Icon({ icon: "mdi:download", width: "16", height: "16" }),
-    span("Export"),
-    Icon({ icon: "mdi:chevron-down", width: "16", height: "16" })
-  );
-
-  const downloadCsvBtn = button(
-    { id: "damis-download-csv-grades-btn", class: "damis-dropdown-item" },
-    Icon({ icon: "mdi:file-delimited", width: "16", height: "16" }),
-    span("Download CSV")
-  );
-
-  const downloadJsonBtn = button(
-    { id: "damis-download-json-grades-btn", class: "damis-dropdown-item" },
-    Icon({ icon: "mdi:code-json", width: "16", height: "16" }),
-    span("Download JSON")
-  );
-
-  const printBtn = button(
-    { id: "damis-print-grades-btn", class: "damis-dropdown-item" },
-    Icon({ icon: "mdi:printer", width: "16", height: "16" }),
-    span("Print")
-  );
-
-  const dropdownMenu = div(
-    { class: "damis-dropdown-menu", id: "damis-grades-export-menu" },
-    downloadCsvBtn,
-    downloadJsonBtn,
-    printBtn
-  );
-
-  const exportDropdown = div(
-    { class: "damis-dropdown", id: "damis-grades-export-dropdown" },
-    dropdownTrigger,
-    dropdownMenu
-  );
+  const exportDropdown = createDropdown({
+    id: "damis-grades-export-dropdown",
+    triggerId: "damis-grades-export-trigger",
+    menuId: "damis-grades-export-menu",
+    label: "Export",
+    icon: "mdi:download",
+    items: [
+      {
+        id: "damis-download-csv-grades-btn",
+        label: "Download CSV",
+        icon: "mdi:file-delimited",
+        onClick: () => {
+          exportGradesAsCsv(gradesRaw);
+        },
+      },
+      {
+        id: "damis-download-json-grades-btn",
+        label: "Download JSON",
+        icon: "mdi:code-json",
+        onClick: () => {
+          const dataStr =
+            "data:text/json;charset=utf-8," +
+            encodeURIComponent(JSON.stringify(gradesRaw, null, 2));
+          const downloadAnchor = document.createElement("a");
+          downloadAnchor.setAttribute("href", dataStr);
+          downloadAnchor.setAttribute("download", "grades.json");
+          document.body.appendChild(downloadAnchor);
+          downloadAnchor.click();
+          downloadAnchor.remove();
+        },
+      },
+      {
+        id: "damis-print-grades-btn",
+        label: "Print",
+        icon: "mdi:printer",
+        onClick: () => {
+          printGrades(gradesRaw, gwaData);
+        },
+      },
+    ],
+  });
 
   let headerDiv = div(
     { class: "damis-tab-header" },
@@ -107,44 +111,6 @@ export function renderGradesTab(
     exportDropdown
   );
   container.appendChild(headerDiv);
-
-  dropdownTrigger.addEventListener("click", function (e: MouseEvent) {
-    e.stopPropagation();
-    dropdownMenu.classList.toggle("damis-dropdown-open");
-  });
-
-  const closeDropdown = function (e: MouseEvent) {
-    if (
-      !dropdownMenu.contains(e.target as Node) &&
-      e.target !== dropdownTrigger
-    ) {
-      dropdownMenu.classList.remove("damis-dropdown-open");
-    }
-  };
-  document.addEventListener("click", closeDropdown);
-
-  downloadCsvBtn.addEventListener("click", function () {
-    dropdownMenu.classList.remove("damis-dropdown-open");
-    exportGradesAsCsv(gradesRaw);
-  });
-
-  downloadJsonBtn.addEventListener("click", function () {
-    dropdownMenu.classList.remove("damis-dropdown-open");
-    const dataStr =
-      "data:text/json;charset=utf-8," +
-      encodeURIComponent(JSON.stringify(gradesRaw, null, 2));
-    const downloadAnchor = document.createElement("a");
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", "grades.json");
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-  });
-
-  printBtn.addEventListener("click", function () {
-    dropdownMenu.classList.remove("damis-dropdown-open");
-    printGrades(gradesRaw, gwaData);
-  });
 
   let selectedCurriculum = getValSilent(StorageKeys.SELECTED_CURRICULUM);
   let typeMap = getCourseTypeMap(selectedCurriculum, gradesRaw);

@@ -3,10 +3,7 @@
  * reset plan data, and clear curriculum actions.
  */
 
-import { Icon } from "#core/ui.js";
-import van from "vanjs-core";
-
-const { div, span, button } = van.tags;
+import { createDropdown, type DropdownEntry } from "#core/ui.js";
 
 export interface ToolsMenuOptions {
   planMode: boolean;
@@ -17,134 +14,107 @@ export interface ToolsMenuOptions {
   hiddenCoursesVisible: boolean;
   applyInNonPlan: boolean;
   ignoredCount: number;
-}
-
-function checkableMenuItem(id: string, text: string, checked: boolean) {
-  return button(
-    {
-      type: "button",
-      id,
-      role: "menuitemcheckbox",
-      "aria-checked": String(checked),
-      class: "damis-dropdown-item",
-    },
-    span(
-      { class: "damis-dropdown-check" },
-      checked ? Icon({ icon: "lucide:check", width: "16", height: "16" }) : ""
-    ),
-    span(text)
-  );
+  onToggleCompleted: () => void;
+  onToggleFailed: () => void;
+  onToggleGrades: () => void;
+  onToggleHidden: (btn: HTMLButtonElement) => void;
+  onToggleApplyHidden: () => void;
+  onTogglePlanMode: () => void;
+  onToggleMockEmpty: () => void;
+  onResetPlanData: () => void;
+  onClearCurriculum: () => void;
 }
 
 /**
  * Creates the Tools dropdown button and menu for the Plan tab header.
  */
 export function createToolsDropdown(opts: ToolsMenuOptions): HTMLElement {
-  const dropdownTrigger = button(
+  const items: DropdownEntry[] = [
     {
-      type: "button",
-      id: "damis-plan-tools-trigger",
-      class: "damis-btn damis-btn-primary",
+      kind: "checkbox",
+      id: "damis-show-completed-checkbox",
+      label: "Show completed courses",
+      checked: opts.showCompleted,
+      onClick: opts.onToggleCompleted,
     },
-    Icon({ icon: "mdi:tools", width: "16", height: "16" }),
-    span("Tools"),
-    Icon({ icon: "mdi:chevron-down", width: "16", height: "16" })
-  );
-
-  const menuItems: HTMLElement[] = [
-    checkableMenuItem(
-      "damis-show-completed-checkbox",
-      "Show completed courses",
-      opts.showCompleted
-    ),
-    checkableMenuItem(
-      "damis-show-failed-checkbox",
-      "Show failed attempts",
-      opts.showFailedAttempts
-    ),
-    checkableMenuItem(
-      "damis-show-grades-checkbox",
-      "Show grades",
-      opts.showGradesInsteadOfUnits
-    ),
+    {
+      kind: "checkbox",
+      id: "damis-show-failed-checkbox",
+      label: "Show failed attempts",
+      checked: opts.showFailedAttempts,
+      onClick: opts.onToggleFailed,
+    },
+    {
+      kind: "checkbox",
+      id: "damis-show-grades-checkbox",
+      label: "Show grades",
+      checked: opts.showGradesInsteadOfUnits,
+      onClick: opts.onToggleGrades,
+    },
   ];
 
   if (opts.ignoredCount > 0) {
-    menuItems.push(
-      checkableMenuItem(
-        "damis-show-hidden-checkbox",
-        `Show hidden courses taken (${opts.ignoredCount})`,
-        opts.hiddenCoursesVisible
-      )
-    );
+    items.push({
+      kind: "checkbox",
+      id: "damis-show-hidden-checkbox",
+      label: `Show hidden courses taken (${opts.ignoredCount})`,
+      checked: opts.hiddenCoursesVisible,
+      onClick: opts.onToggleHidden,
+    });
   }
 
-  menuItems.push(
-    checkableMenuItem(
-      "damis-apply-hidden-checkbox",
-      "Hide courses outside Plan Mode",
-      opts.applyInNonPlan
-    ),
-    checkableMenuItem("damis-plan-mode-checkbox", "Plan Mode", opts.planMode)
+  items.push(
+    {
+      kind: "checkbox",
+      id: "damis-apply-hidden-checkbox",
+      label: "Hide courses outside Plan Mode",
+      checked: opts.applyInNonPlan,
+      onClick: opts.onToggleApplyHidden,
+    },
+    {
+      kind: "checkbox",
+      id: "damis-plan-mode-checkbox",
+      label: "Plan Mode",
+      checked: opts.planMode,
+      onClick: opts.onTogglePlanMode,
+    }
   );
 
   if (opts.planMode) {
-    menuItems.push(
-      div({ class: "damis-dropdown-divider" }),
-      checkableMenuItem(
-        "damis-test-grades-empty-toggle",
-        "Test Grades: Mock Empty",
-        opts.testGradesDataset === "empty"
-      ),
-      button(
-        {
-          type: "button",
-          id: "damis-clear-plan-data-btn",
-          class: "damis-dropdown-item",
-        },
-        Icon({ icon: "mdi:trash-can", width: "16", height: "16" }),
-        span("Reset Plan Data")
-      )
+    items.push(
+      { kind: "divider" },
+      {
+        kind: "checkbox",
+        id: "damis-test-grades-empty-toggle",
+        label: "Test Grades: Mock Empty",
+        checked: opts.testGradesDataset === "empty",
+        onClick: opts.onToggleMockEmpty,
+      },
+      {
+        id: "damis-clear-plan-data-btn",
+        label: "Reset Plan Data",
+        icon: "mdi:trash-can",
+        onClick: opts.onResetPlanData,
+      }
     );
   }
 
-  menuItems.push(
-    div({ class: "damis-dropdown-divider" }),
-    button(
-      {
-        type: "button",
-        id: "damis-clear-curriculum-btn",
-        class: "damis-dropdown-item damis-dropdown-item--danger",
-      },
-      Icon({ icon: "mdi:book-remove-outline", width: "16", height: "16" }),
-      span("Clear Curriculum")
-    )
-  );
-
-  const dropdownMenu = div(
-    { class: "damis-dropdown-menu", id: "damis-plan-tools-menu", role: "menu" },
-    ...menuItems
-  );
-
-  const toolsDropdown = div(
-    { class: "damis-dropdown", id: "damis-plan-tools-dropdown" },
-    dropdownTrigger,
-    dropdownMenu
-  );
-
-  dropdownTrigger.addEventListener("click", function (e: MouseEvent) {
-    e.stopPropagation();
-    dropdownMenu.classList.toggle("damis-dropdown-open");
-  });
-
-  document.addEventListener("click", function (e: MouseEvent) {
-    if (
-      !dropdownMenu.contains(e.target as Node) &&
-      e.target !== dropdownTrigger
-    ) {
-      dropdownMenu.classList.remove("damis-dropdown-open");
+  items.push(
+    { kind: "divider" },
+    {
+      id: "damis-clear-curriculum-btn",
+      label: "Clear Curriculum",
+      icon: "mdi:book-remove-outline",
+      onClick: opts.onClearCurriculum,
     }
-  });
+  );
 
-  return toolsDropdown;
+  return createDropdown({
+    id: "damis-plan-tools-dropdown",
+    triggerId: "damis-plan-tools-trigger",
+    menuId: "damis-plan-tools-menu",
+    label: "Tools",
+    icon: "mdi:tools",
+    items,
+  });
 }

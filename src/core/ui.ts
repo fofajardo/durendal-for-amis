@@ -1,10 +1,38 @@
 /**
- * Shared VanJS UI primitives for Iconify icons and empty-state placeholders.
+ * Shared VanJS UI primitives.
  */
 
 import van from "vanjs-core";
 
-const { div, p } = van.tags;
+const { div, p, button, span } = van.tags;
+
+export type DropdownEntry =
+  | { kind: "divider" }
+  | {
+      kind?: "action";
+      id?: string;
+      label: string;
+      icon?: string;
+      className?: string;
+      onClick?: () => void;
+    }
+  | {
+      kind: "checkbox";
+      id?: string;
+      label: string;
+      checked: boolean;
+      onClick?: (btn: HTMLButtonElement) => void;
+    };
+
+export interface DropdownOptions {
+  id?: string;
+  triggerId?: string;
+  menuId?: string;
+  label: string;
+  icon?: string;
+  triggerClass?: string;
+  items: DropdownEntry[];
+}
 
 export interface EmptyStateOptions {
   icon?: string;
@@ -69,4 +97,119 @@ export function getEmptyStateHtml({
 }: EmptyStateOptions) {
   return (renderEmptyState({ icon, title, subtitle, className }) as HTMLElement)
     .outerHTML;
+}
+
+/**
+ * Builds a dropdown menu button with toggle and outside-click dismissal,
+ * supporting action buttons, checkable menu items, and dividers.
+ */
+export function createDropdown(opts: DropdownOptions): HTMLElement {
+  const triggerChildren = [];
+  if (opts.icon) {
+    triggerChildren.push(Icon({ icon: opts.icon, width: "16", height: "16" }));
+  }
+  triggerChildren.push(
+    span(opts.label),
+    Icon({ icon: "mdi:chevron-down", width: "16", height: "16" })
+  );
+
+  const triggerProps: Record<string, string> = {
+    type: "button",
+    class: opts.triggerClass || "damis-btn damis-btn-primary",
+  };
+  if (opts.triggerId) {
+    triggerProps.id = opts.triggerId;
+  }
+  const trigger = button(triggerProps, ...triggerChildren);
+
+  const menuProps: Record<string, string> = {
+    class: "damis-dropdown-menu",
+    role: "menu",
+  };
+  if (opts.menuId) {
+    menuProps.id = opts.menuId;
+  }
+
+  const menuNodes: HTMLElement[] = [];
+  const menu = div(menuProps);
+
+  for (const item of opts.items) {
+    if (item.kind === "divider") {
+      menuNodes.push(div({ class: "damis-dropdown-divider" }));
+      continue;
+    }
+
+    if (item.kind === "checkbox") {
+      const btnProps: Record<string, string> = {
+        type: "button",
+        role: "menuitemcheckbox",
+        "aria-checked": String(item.checked),
+        class: "damis-dropdown-item",
+      };
+      if (item.id) {
+        btnProps.id = item.id;
+      }
+      const btn = button(
+        btnProps,
+        span(
+          { class: "damis-dropdown-check" },
+          item.checked
+            ? Icon({ icon: "lucide:check", width: "16", height: "16" })
+            : ""
+        ),
+        span(item.label)
+      ) as HTMLButtonElement;
+      if (item.onClick) {
+        btn.addEventListener("click", () => {
+          item.onClick!(btn);
+        });
+      }
+      menuNodes.push(btn);
+      continue;
+    }
+
+    const btnProps: Record<string, string> = {
+      type: "button",
+      class: item.className
+        ? `damis-dropdown-item ${item.className}`
+        : "damis-dropdown-item",
+    };
+    if (item.id) {
+      btnProps.id = item.id;
+    }
+    const itemChildren = [];
+    if (item.icon) {
+      itemChildren.push(Icon({ icon: item.icon, width: "16", height: "16" }));
+    }
+    itemChildren.push(span(item.label));
+    const btn = button(btnProps, ...itemChildren);
+    if (item.onClick) {
+      btn.addEventListener("click", () => {
+        menu.classList.remove("damis-dropdown-open");
+        item.onClick!();
+      });
+    }
+    menuNodes.push(btn);
+  }
+
+  menu.append(...menuNodes);
+
+  const rootProps: Record<string, string> = { class: "damis-dropdown" };
+  if (opts.id) {
+    rootProps.id = opts.id;
+  }
+  const root = div(rootProps, trigger, menu);
+
+  trigger.addEventListener("click", function (e: MouseEvent) {
+    e.stopPropagation();
+    menu.classList.toggle("damis-dropdown-open");
+  });
+
+  document.addEventListener("click", function (e: MouseEvent) {
+    if (!menu.contains(e.target as Node) && e.target !== trigger) {
+      menu.classList.remove("damis-dropdown-open");
+    }
+  });
+
+  return root;
 }

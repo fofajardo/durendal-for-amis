@@ -90,6 +90,74 @@ export function renderPlanTab(
     hiddenCoursesVisible,
     applyInNonPlan,
     ignoredCount: ignoredList.length,
+    onToggleCompleted: () => {
+      setVal("show_completed_courses", !showCompleted);
+      refreshAcademicCareer();
+    },
+    onToggleFailed: () => {
+      setVal("show_failed_attempts", !showFailedAttempts);
+      refreshAcademicCareer();
+    },
+    onToggleGrades: () => {
+      setVal("show_grades_instead_of_units", !showGradesInsteadOfUnits);
+      refreshAcademicCareer();
+    },
+    onToggleHidden: (btn) => {
+      hiddenCoursesVisible = ignoredList.length > 0 && !hiddenCoursesVisible;
+      btn.setAttribute("aria-checked", String(hiddenCoursesVisible));
+      let checkEl = btn.querySelector(".damis-dropdown-check");
+      if (checkEl) {
+        checkEl.replaceChildren(
+          ...(hiddenCoursesVisible
+            ? [Icon({ icon: "lucide:check", width: "16", height: "16" })]
+            : [])
+        );
+      }
+      renderHiddenCoursesTable(
+        hiddenCoursesHeading,
+        hiddenCoursesDiv,
+        ignoredList,
+        hiddenCoursesVisible,
+        planMode
+      );
+    },
+    onToggleApplyHidden: () => {
+      setVal("apply_hidden_in_non_plan", !applyInNonPlan);
+      refreshAcademicCareer();
+    },
+    onTogglePlanMode: () => {
+      setVal("plan_mode", !planMode);
+      refreshAcademicCareer();
+    },
+    onToggleMockEmpty: () => {
+      setVal(
+        "test_grades_dataset",
+        testGradesDataset === "empty" ? "default" : "empty"
+      );
+      refreshAcademicCareer();
+    },
+    onResetPlanData: () => {
+      showConfirm(
+        "This will remove planned courses, planned grades, and plan mode preferences for the selected curriculum. This action cannot be undone.",
+        "Reset Plan Data"
+      ).then(function (confirmed) {
+        if (confirmed) {
+          resetPlanData(curriculumId);
+          refreshAcademicCareer();
+        }
+      });
+    },
+    onClearCurriculum: () => {
+      showConfirm(
+        "Are you sure you want to clear your selected curriculum? This will reset the remaining courses checklist."
+      ).then(function (confirmed) {
+        if (confirmed) {
+          removeVal(StorageKeys.SELECTED_CURRICULUM_ID);
+          removeVal(StorageKeys.SELECTED_CURRICULUM);
+          refreshAcademicCareer();
+        }
+      });
+    },
   });
 
   let prog = selectedCurriculum.program || {};
@@ -265,74 +333,6 @@ export function renderPlanTab(
       );
       refreshAcademicCareer();
       return;
-    }
-
-    let menuBtn = target.closest(
-      "#damis-plan-tools-menu button"
-    ) as HTMLButtonElement | null;
-    if (!menuBtn) {
-      return;
-    }
-
-    if (menuBtn.id === "damis-show-completed-checkbox") {
-      setVal("show_completed_courses", !showCompleted);
-      refreshAcademicCareer();
-    } else if (menuBtn.id === "damis-show-failed-checkbox") {
-      setVal("show_failed_attempts", !showFailedAttempts);
-      refreshAcademicCareer();
-    } else if (menuBtn.id === "damis-show-grades-checkbox") {
-      setVal("show_grades_instead_of_units", !showGradesInsteadOfUnits);
-      refreshAcademicCareer();
-    } else if (menuBtn.id === "damis-show-hidden-checkbox") {
-      hiddenCoursesVisible = ignoredList.length > 0 && !hiddenCoursesVisible;
-      menuBtn.setAttribute("aria-checked", String(hiddenCoursesVisible));
-      let checkEl = menuBtn.querySelector(".damis-dropdown-check");
-      if (checkEl) {
-        checkEl.replaceChildren(
-          ...(hiddenCoursesVisible
-            ? [Icon({ icon: "lucide:check", width: "16", height: "16" })]
-            : [])
-        );
-      }
-      renderHiddenCoursesTable(
-        hiddenCoursesHeading,
-        hiddenCoursesDiv,
-        ignoredList,
-        hiddenCoursesVisible,
-        planMode
-      );
-    } else if (menuBtn.id === "damis-apply-hidden-checkbox") {
-      setVal("apply_hidden_in_non_plan", !applyInNonPlan);
-      refreshAcademicCareer();
-    } else if (menuBtn.id === "damis-plan-mode-checkbox") {
-      setVal("plan_mode", !planMode);
-      refreshAcademicCareer();
-    } else if (menuBtn.id === "damis-test-grades-empty-toggle") {
-      setVal(
-        "test_grades_dataset",
-        testGradesDataset === "empty" ? "default" : "empty"
-      );
-      refreshAcademicCareer();
-    } else if (menuBtn.id === "damis-clear-plan-data-btn") {
-      showConfirm(
-        "This will remove planned courses, planned grades, and plan mode preferences for the selected curriculum. This action cannot be undone.",
-        "Reset Plan Data"
-      ).then(function (confirmed) {
-        if (confirmed) {
-          resetPlanData(curriculumId);
-          refreshAcademicCareer();
-        }
-      });
-    } else if (menuBtn.id === "damis-clear-curriculum-btn") {
-      showConfirm(
-        "Are you sure you want to clear your selected curriculum? This will reset the remaining courses checklist."
-      ).then(function (confirmed) {
-        if (confirmed) {
-          removeVal(StorageKeys.SELECTED_CURRICULUM_ID);
-          removeVal(StorageKeys.SELECTED_CURRICULUM);
-          refreshAcademicCareer();
-        }
-      });
     }
   });
 }
