@@ -4,12 +4,8 @@
 
 import { getValSilent } from "#core/globals.js";
 import { Icon } from "#core/ui.js";
-import { groupChecklistCourses } from "./curriculum_checklist.js";
 import van from "vanjs-core";
-import type {
-  ChecklistCourseStandalone,
-  ChecklistTermGroup,
-} from "#types/plan.js";
+import type { ChecklistTermGroup } from "#types/plan.js";
 
 const { div, span } = van.tags;
 
@@ -19,10 +15,9 @@ const { div, span } = van.tags;
  */
 export function renderProgressCard(
   target: HTMLElement,
-  checklist: ChecklistCourseStandalone[],
+  grouped: ChecklistTermGroup[],
   planMode: boolean
 ): void {
-  let grouped: ChecklistTermGroup[] = groupChecklistCourses(checklist);
   let reqsLeft = 0;
   let total = 0;
   for (let term of grouped) {

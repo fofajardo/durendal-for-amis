@@ -7,7 +7,6 @@ import {
   cleanCourseTitle,
   isNonGpaCourse,
 } from "#core/course_utils.js";
-import { groupChecklistCourses } from "./curriculum_checklist.js";
 import {
   formatPlanModeGrade,
   getPlanData,
@@ -679,7 +678,7 @@ function renderGroupRow(
  */
 export function renderPlanTable(
   tableDiv: HTMLElement,
-  checklist: ChecklistCourseStandalone[],
+  grouped: ChecklistTermGroup[],
   opts: PlanTableOptions
 ): void {
   const { planMode, showCompleted, showGradesInsteadOfUnits } = opts;
@@ -692,8 +691,6 @@ export function renderPlanTable(
   let gridMountDiv = document.createElement("div");
   gridMountDiv.className = "damis-grid-mount";
   tableDiv.replaceChildren(gridMountDiv);
-
-  let grouped: ChecklistTermGroup[] = groupChecklistCourses(checklist);
 
   let filteredTerms: ChecklistTermGroup[] = [];
   for (let term of grouped) {

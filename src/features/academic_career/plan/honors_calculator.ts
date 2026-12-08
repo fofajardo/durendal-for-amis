@@ -8,15 +8,10 @@ import {
   isNonGpaCourse,
   prepareGradesData,
 } from "#core/course_utils.js";
-import { groupChecklistCourses } from "./curriculum_checklist.js";
 import { parseUnits } from "./plan_storage.js";
 import { renderEmptyState } from "#core/ui.js";
 import van from "vanjs-core";
-import type {
-  ChecklistTermGroup,
-  StudentGradesPayload,
-  ChecklistCourseStandalone,
-} from "#types/plan.js";
+import type { ChecklistTermGroup, StudentGradesPayload } from "#types/plan.js";
 
 const { div, span, table, thead, tbody, tr, th, td } = van.tags;
 
@@ -77,11 +72,11 @@ export function getFuzzyRequirement(
 export function updateHonorsCalculator({
   planMode,
   gradesData,
-  checklist,
+  grouped,
 }: {
   planMode: boolean;
   gradesData: StudentGradesPayload | null | undefined;
-  checklist: ChecklistCourseStandalone[];
+  grouped: ChecklistTermGroup[];
 }) {
   if (!planMode) {
     return;
@@ -118,10 +113,7 @@ export function updateHonorsCalculator({
   // Calculate remaining graded units
   let remainingGradedUnits = 0;
   let remainingGradedCoursesCount = 0;
-  let grouped: ChecklistTermGroup[] = checklist
-    ? groupChecklistCourses(checklist)
-    : [];
-  for (let term of grouped) {
+  for (let term of grouped || []) {
     for (let standalone of term.standalone) {
       if (!standalone.isCompleted && !standalone.plannedGrade) {
         let u = parseUnits(standalone.cc?.course?.units, standalone.gradeUnits);

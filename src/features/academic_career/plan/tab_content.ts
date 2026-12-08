@@ -7,7 +7,10 @@ import { getValSilent, setVal } from "#core/globals.js";
 import { StorageKeys } from "#core/storage_keys.js";
 import { showConfirm } from "#core/modals.js";
 import { getIgnoredGradesList } from "#core/course_utils.js";
-import { getCurriculumChecklist } from "./curriculum_checklist.js";
+import {
+  getCurriculumChecklist,
+  groupChecklistCourses,
+} from "./curriculum_checklist.js";
 import { updateHonorsCalculator } from "./honors_calculator.js";
 import { openGradeModal } from "./grade_modal.js";
 import { openPlanModal } from "./course_picker_modal.js";
@@ -76,6 +79,7 @@ export function renderPlanTab(
   let applyInNonPlan = Boolean(getValSilent("apply_hidden_in_non_plan"));
   let testGradesDataset = getValSilent("test_grades_dataset") || "default";
   let checklist = getCurriculumChecklist(selectedCurriculum, gradesRaw);
+  let groupedChecklist = groupChecklistCourses(checklist);
   let showCompleted = Boolean(getValSilent("show_completed_courses"));
   let rawFailed = getValSilent("show_failed_attempts");
   let showFailedAttempts =
@@ -91,7 +95,7 @@ export function renderPlanTab(
     updateHonorsCalculator({
       planMode,
       gradesData: getActiveGradesData(planMode),
-      checklist,
+      grouped: groupedChecklist,
     });
   }
 
@@ -118,8 +122,8 @@ export function renderPlanTab(
     }
   });
 
-  renderProgressCard(progressCardDiv, checklist, planMode);
-  renderPlanTable(tableDiv, checklist, {
+  renderProgressCard(progressCardDiv, groupedChecklist, planMode);
+  renderPlanTable(tableDiv, groupedChecklist, {
     curriculumId,
     planMode,
     showCompleted,
