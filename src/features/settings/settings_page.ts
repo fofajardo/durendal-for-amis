@@ -46,6 +46,13 @@ const SETTINGS_GROUPS = [
         description:
           "Automatically wrap overflowing controls on smaller screens and mobile devices.",
       },
+    ],
+  },
+  {
+    id: "grades",
+    title: "Grades",
+    icon: "lucide:graduation-cap",
+    settings: [
       {
         key: SettingsKeys.GWA_INCLUDE_SATISFACTORY_190,
         title: "Include Satisfactory 190 Courses in GWA",
