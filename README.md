@@ -19,7 +19,7 @@ Durendal for AMIS is an open-source browser extension that adds quality-of-life 
 - Cumulative GWA breakdown, graded vs. non-GPA unit totals, and Latin honors standing
 
 > [!NOTE]
-> Plan Mode and the curriculum checklist have only been extensively tested against the BS Computer Science curriculum. If something looks off for your curriculum, please file an issue. Unit counts for some courses are also known to be incorrect due to the data encoded in AMIS. While we have no control over that, you can override the number of units in Plan Mode.
+> Plan Mode and the curriculum checklist have only been extensively tested against the BS Computer Science curriculum. If something looks off for your curriculum, please [file an issue](https://github.com/fofajardo/durendal-for-amis/issues). Unit counts for some courses are also known to be incorrect due to the data encoded in AMIS. While we have no control over that, you can override the number of units in Plan Mode.
 
 ### Calendar
 
@@ -126,4 +126,4 @@ This project is licensed under the Mozilla Public License 2.0 (MPL 2.0). See [LI
 
 ## Contact
 
-For questions or bug reports, open an issue.
+For questions or bug reports, [open an issue](https://github.com/fofajardo/durendal-for-amis/issues).
