@@ -275,6 +275,20 @@ if (
         stdio: "inherit",
       }
     );
+  } else if (process.argv.includes("--run-xpi")) {
+    execSync(
+      "web-ext run --source-dir dist/extension --artifacts-dir dist/artifacts",
+      {
+        stdio: "inherit",
+      }
+    );
+  } else if (process.argv.includes("--run-crx")) {
+    execSync(
+      "web-ext run --source-dir dist/extension --artifacts-dir dist/artifacts --target chromium",
+      {
+        stdio: "inherit",
+      }
+    );
   } else {
     build();
   }

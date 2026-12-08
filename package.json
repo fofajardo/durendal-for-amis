@@ -10,9 +10,9 @@
   "scripts": {
     "build": "node build.js",
     "dev": "node build.js --watch",
-    "run:xpi": "web-ext run --source-dir dist/extension --artifacts-dir dist/artifacts",
-    "run:crx": "web-ext run --source-dir dist/extension --artifacts-dir dist/artifacts --target chromium",
-    "sign:xpi": "node --env-file=.env build.js --sign",
+    "run:xpi": "node build.js --run-xpi",
+    "run:crx": "node build.js --run-crx",
+    "sign:xpi": "node build.js --sign",
     "package:zip": "node build.js --package",
     "check": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.{js,ts,css,json}\" \"*.{js,json}\"",
