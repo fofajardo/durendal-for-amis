@@ -126,6 +126,8 @@ pnpm build
 The built extension is output to `dist/extension`.
 
 - Run locally in Firefox or Chromium: `pnpm run:xpi` / `pnpm run:crx`
+- Load `dist/extension` unpacked in Chromium (`chrome://extensions` with Developer mode enabled)
+- Load `dist/extension/manifest.json` as a temporary add-on in Firefox (`about:debugging#/runtime/this-firefox` -> Load Temporary Add-on, persists until browser restart)
 - Package as a ZIP archive: `pnpm package:zip`
 
 ## License
