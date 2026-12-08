@@ -93,8 +93,16 @@ Durendal for AMIS is an open-source browser extension that adds quality-of-life 
       <br />
       <sub>Settings page</sub>
     </td>
-    <td width="33%"></td>
-    <td width="33%"></td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/010.png" alt="Curriculum selection" />
+      <br />
+      <sub>Curriculum selection</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/011.png" alt="Printable grades report PDF" />
+      <br />
+      <sub>Printable grades report PDF</sub>
+    </td>
   </tr>
 </table>
 
