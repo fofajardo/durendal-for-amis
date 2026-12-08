@@ -85,7 +85,6 @@ export function renderPlanTab(
   );
 
   let curriculumId = selectedCurriculum?.curriculum_id || 0;
-  let ignoredKey = "ignored_grades_" + curriculumId;
   let ignoredList = getIgnoredGradesList(curriculumId);
 
   function runHonorsCalculator() {
@@ -263,22 +262,6 @@ export function renderPlanTab(
       refreshAcademicCareer();
     } else if (target.id === "damis-test-grades-select") {
       setVal("test_grades_dataset", target.value);
-      refreshAcademicCareer();
-    } else if (target.classList.contains("damis-exclude-grade-checkbox")) {
-      let courseId = target.getAttribute("data-course-id");
-      let termCode = target.getAttribute("data-term-code");
-      let key = courseId + "_" + termCode;
-
-      if ((target as HTMLInputElement).checked) {
-        if (!ignoredList.includes(key)) {
-          ignoredList.push(key);
-        }
-      } else {
-        ignoredList = ignoredList.filter(function (k) {
-          return k !== key;
-        });
-      }
-      setVal(ignoredKey, JSON.stringify(ignoredList));
       refreshAcademicCareer();
     }
   });

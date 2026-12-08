@@ -120,11 +120,6 @@ export function renderProgressCard(
 
   const progressCardChildren = [progressHeader];
   if (planMode) {
-    const isExpanded = Boolean(getValSilent("honors_calc_expanded"));
-    if (isExpanded) {
-      honorsHiddenClass = "";
-    }
-
     progressCardChildren.push(
       div(
         {
