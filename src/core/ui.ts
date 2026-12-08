@@ -133,6 +133,26 @@ export function createDropdown(opts: DropdownOptions): HTMLElement {
   const menuNodes: HTMLElement[] = [];
   const menu = div(menuProps);
 
+  const mobileCloseBtn = button(
+    {
+      type: "button",
+      class: "damis-dropdown-mobile-close",
+      "aria-label": "Close menu",
+    },
+    Icon({ icon: "lucide:x", width: "20", height: "20" })
+  );
+  mobileCloseBtn.addEventListener("click", () => {
+    menu.classList.remove("damis-dropdown-open");
+  });
+
+  menuNodes.push(
+    div(
+      { class: "damis-dropdown-mobile-header" },
+      span({ class: "damis-dropdown-mobile-title" }, opts.label),
+      mobileCloseBtn
+    )
+  );
+
   for (const item of opts.items) {
     if (item.kind === "divider") {
       menuNodes.push(div({ class: "damis-dropdown-divider" }));
