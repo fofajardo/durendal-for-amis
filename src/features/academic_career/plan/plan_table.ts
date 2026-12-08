@@ -78,6 +78,13 @@ interface PlanGradeCell {
   plannedGrade?: string;
 }
 
+interface GroupCourseOption {
+  courseId: string | number;
+  code: string;
+  title: string;
+  units: number;
+}
+
 interface PlanActionCell {
   isActions: true;
   isCompleted: boolean;
@@ -92,6 +99,7 @@ interface PlanActionCell {
   plannedCourseCode?: string;
   year?: string | number;
   sem?: string | number;
+  groupCourses?: GroupCourseOption[];
 }
 
 type PlanHeaderRow = {
@@ -387,6 +395,52 @@ function buildPlanRows(
       let courseId = group.isCompleted
         ? group.completedCourseId
         : group.courses[0]?.course?.course_id || 0;
+
+      let groupPlannedGrade: string | undefined = undefined;
+      let plannedGroupCourseId: string | number | undefined = group.courseId;
+      let groupCourseOptions: GroupCourseOption[] = [];
+      if (!group.isCompleted && group.courses && group.courses.length > 0) {
+        groupCourseOptions = group.courses.map((c) => ({
+          courseId: c.course?.course_id || c.course_id || 0,
+          code: c.course?.course_code || "Unknown",
+          title: cleanCourseTitle(c.course?.title || ""),
+          units: parseUnits(c.course?.units, 3),
+        }));
+        if (planMode) {
+          for (const opt of groupCourseOptions) {
+            let gKey = getPlannedGradeBaseKey(
+              opts.curriculumId,
+              opt.courseId,
+              term.year,
+              term.sem
+            );
+            let savedGrade = getValSilent(gKey);
+            if (savedGrade) {
+              groupPlannedGrade = String(savedGrade);
+              plannedGroupCourseId = opt.courseId;
+              courseId = Number(opt.courseId) || courseId;
+              u = opt.units;
+              let uKey = getPlannedUnitsBaseKey(
+                opts.curriculumId,
+                opt.courseId,
+                term.year,
+                term.sem
+              );
+              let uOverride = getValSilent(uKey);
+              let parsedOverride = parseFloat(String(uOverride));
+              if (
+                uOverride != null &&
+                String(uOverride) !== "" &&
+                !isNaN(parsedOverride)
+              ) {
+                u = parsedOverride;
+              }
+              break;
+            }
+          }
+        }
+      }
+
       let isNonGpa = isNonGpaCourse(courseId);
       if (isNonGpa) {
         termNonGpaUnits += u;
@@ -420,6 +474,7 @@ function buildPlanRows(
         grade: {
           isCompleted: group.isCompleted,
           grade: group.grade,
+          plannedGrade: groupPlannedGrade,
           units: u,
           isNonGpa,
         },
@@ -428,9 +483,13 @@ function buildPlanRows(
               isActions: true,
               isCompleted: group.isCompleted,
               grade: group.grade,
-              courseId: group.courseId,
+              units: u,
+              courseId: plannedGroupCourseId,
               termCode: group.termCode,
               failedTakes: group.failedTakes,
+              year: term.year,
+              sem: term.sem,
+              groupCourses: groupCourseOptions,
             }
           : undefined,
       });
@@ -700,6 +759,10 @@ function renderActionsCell(
               "data-grade": currentGrade,
               "data-units":
                 cellActions.units != null ? String(cellActions.units) : "",
+              "data-group-courses":
+                cellActions.groupCourses && cellActions.groupCourses.length > 0
+                  ? JSON.stringify(cellActions.groupCourses)
+                  : "",
               title: currentGrade
                 ? `Current planned grade: ${currentGrade}`
                 : "Set planned grade",

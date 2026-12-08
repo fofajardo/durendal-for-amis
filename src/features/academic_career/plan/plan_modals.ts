@@ -19,6 +19,13 @@ import type {
 
 const { div, label, select, option, button, input, span } = van.tags;
 
+export interface GroupCourseOption {
+  courseId: string | number;
+  code: string;
+  title: string;
+  units?: number;
+}
+
 export interface OpenGradeModalOptions {
   year?: string | number | null;
   sem?: string | number | null;
@@ -27,6 +34,7 @@ export interface OpenGradeModalOptions {
   courseId?: string | number | null;
   currentGrade?: string;
   defaultUnits?: string | number | null;
+  groupCourses?: GroupCourseOption[];
   selectedCurriculum?: Curriculum | null;
   onSave?: (grade?: string) => void;
 }
@@ -45,6 +53,7 @@ export function openGradeModal({
   courseId,
   currentGrade,
   defaultUnits,
+  groupCourses,
   selectedCurriculum,
   onSave,
 }: OpenGradeModalOptions) {
@@ -80,9 +89,33 @@ export function openGradeModal({
   );
 
   let curriculumId = selectedCurriculum?.curriculum_id || 0;
+  let hasGroupOptions = Boolean(groupCourses && groupCourses.length > 1);
+  let activeCourseId =
+    courseId || (hasGroupOptions ? groupCourses![0].courseId : courseId);
+
+  let courseSelectNode: HTMLSelectElement | null = null;
+  if (hasGroupOptions) {
+    courseSelectNode = select(
+      {
+        id: "damis-grade-modal-course",
+        class: "damis-form-control",
+      },
+      ...groupCourses!.map((opt) => {
+        const props: Record<string, string> = {
+          value: String(opt.courseId),
+        };
+        if (String(activeCourseId) === String(opt.courseId)) {
+          props.selected = "selected";
+        }
+        let labelText = opt.title ? `${opt.code} - ${opt.title}` : opt.code;
+        return option(props, labelText);
+      })
+    ) as HTMLSelectElement;
+  }
+
   let unitsKey = getPlannedUnitsBaseKey(
     curriculumId,
-    courseId,
+    activeCourseId,
     year,
     sem,
     type,
@@ -102,10 +135,24 @@ export function openGradeModal({
     min: "0",
     placeholder: unitsPlaceholder,
     value: savedUnits != null ? String(savedUnits) : "",
-  });
+  }) as HTMLInputElement;
 
-  const bodyNode = div(
-    { class: "damis-modal-fields" },
+  const modalFields = [];
+  if (courseSelectNode) {
+    modalFields.push(
+      div(
+        label(
+          {
+            class: "damis-form-label",
+            for: "damis-grade-modal-course",
+          },
+          "Select Course"
+        ),
+        courseSelectNode
+      )
+    );
+  }
+  modalFields.push(
     div(
       label(
         {
@@ -126,6 +173,8 @@ export function openGradeModal({
       unitsInput
     )
   );
+
+  const bodyNode = div({ class: "damis-modal-fields" }, ...modalFields);
 
   const cancelBtn = button(
     {
@@ -153,11 +202,71 @@ export function openGradeModal({
     onMount: ({ dialog, close }) => {
       cancelBtn.addEventListener("click", close);
 
+      if (courseSelectNode && groupCourses) {
+        courseSelectNode.addEventListener("change", function () {
+          let chosenId = courseSelectNode!.value;
+          let chosenOpt = groupCourses.find(
+            (o) => String(o.courseId) === String(chosenId)
+          );
+          let uKey = getPlannedUnitsBaseKey(
+            curriculumId,
+            chosenId,
+            year,
+            sem,
+            type,
+            index
+          );
+          let uVal = getValSilent(uKey);
+          unitsInput.value = uVal != null ? String(uVal) : "";
+          unitsInput.placeholder =
+            chosenOpt?.units != null ? `${chosenOpt.units}` : "N/A";
+        });
+      }
+
       saveBtn.addEventListener("click", function () {
         let gradeVal = selectNode.value;
+        let selectedCourseId = courseSelectNode
+          ? courseSelectNode.value
+          : activeCourseId;
+
+        if (hasGroupOptions && groupCourses) {
+          for (const opt of groupCourses) {
+            if (String(opt.courseId) !== String(selectedCourseId)) {
+              removeVal(
+                getPlannedGradeBaseKey(
+                  curriculumId,
+                  opt.courseId,
+                  year,
+                  sem,
+                  type,
+                  index
+                )
+              );
+              removeVal(
+                getPlannedUnitsBaseKey(
+                  curriculumId,
+                  opt.courseId,
+                  year,
+                  sem,
+                  type,
+                  index
+                )
+              );
+            }
+          }
+        }
+
         let gradeKey = getPlannedGradeBaseKey(
           curriculumId,
-          courseId,
+          selectedCourseId,
+          year,
+          sem,
+          type,
+          index
+        );
+        let targetUnitsKey = getPlannedUnitsBaseKey(
+          curriculumId,
+          selectedCourseId,
           year,
           sem,
           type,
@@ -171,9 +280,9 @@ export function openGradeModal({
         let rawUnits = unitsInput.value.trim();
         let parsedUnits = parseFloat(rawUnits);
         if (rawUnits !== "" && !isNaN(parsedUnits) && parsedUnits >= 0) {
-          setVal(unitsKey, parsedUnits);
+          setVal(targetUnitsKey, parsedUnits);
         } else {
-          removeVal(unitsKey);
+          removeVal(targetUnitsKey);
         }
         if (onSave) {
           onSave();

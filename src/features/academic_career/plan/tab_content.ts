@@ -169,6 +169,15 @@ export function renderPlanTab(
       );
       refreshAcademicCareer();
     } else if (gradeBtn) {
+      let rawGroupCourses = gradeBtn.getAttribute("data-group-courses");
+      let groupCourses;
+      if (rawGroupCourses) {
+        try {
+          groupCourses = JSON.parse(rawGroupCourses);
+        } catch (err) {
+          groupCourses = undefined;
+        }
+      }
       openGradeModal({
         year: gradeBtn.getAttribute("data-year"),
         sem: gradeBtn.getAttribute("data-sem"),
@@ -177,6 +186,7 @@ export function renderPlanTab(
         courseId: gradeBtn.getAttribute("data-course-id"),
         currentGrade: gradeBtn.getAttribute("data-grade") || "",
         defaultUnits: gradeBtn.getAttribute("data-units"),
+        groupCourses,
         selectedCurriculum,
         onSave: refreshAcademicCareer,
       });
