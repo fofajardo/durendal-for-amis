@@ -4,7 +4,7 @@
  */
 
 import { getValSilent } from "#core/globals.js";
-import { getPlanData, getPlanSlotKey } from "./plan_storage.js";
+import { getPlanData, getPlanSlotKey, isGradeIgnored } from "./plan_storage.js";
 import {
   isPlaceholderSlot,
   pairHkCourses,
@@ -23,6 +23,124 @@ import type {
   ChecklistCourseGroup,
   CurriculumCourseItem,
 } from "#types/plan.js";
+
+function buildPassedGradePool(
+  gradesRaw: StudentGradeTerm[],
+  shouldApplyHiding: boolean,
+  ignoredList: string[]
+) {
+  let passedPool: Record<string, GradeEntry[]> = {};
+  for (const term of gradesRaw) {
+    if (!Array.isArray(term?.values)) {
+      continue;
+    }
+    for (const gradeRec of term.values) {
+      let courseId =
+        (gradeRec.course && gradeRec.course.course_id) || gradeRec.course_id;
+      let termCode = gradeRec.term;
+      if (
+        shouldApplyHiding &&
+        isGradeIgnored(ignoredList, courseId, termCode, gradeRec.grade)
+      ) {
+        continue;
+      }
+      let grade = parseFloat(String(gradeRec.grade));
+      let passed = gradeRec.grade === "S" || grade <= 3.0;
+      if (passed && courseId) {
+        let cidStr = String(courseId);
+        if (!passedPool[cidStr]) {
+          passedPool[cidStr] = [];
+        }
+        gradeRec.termName = term.term;
+        passedPool[cidStr].push(gradeRec);
+      }
+    }
+  }
+
+  let availablePool: Record<string, GradeEntry[]> = {};
+  for (let key in passedPool) {
+    if (passedPool.hasOwnProperty(key)) {
+      availablePool[key] = [...passedPool[key]];
+    }
+  }
+  return { passedPool, availablePool };
+}
+
+function annotateOutOfOrderCourses(checklist: ChecklistCourseStandalone[]) {
+  let minTerm: number | null = null;
+  for (let item of checklist) {
+    if (item.isCompleted && item.termCode) {
+      let tCode = parseInt(String(item.termCode));
+      if (!isNaN(tCode) && tCode > 0) {
+        if (minTerm === null || tCode < minTerm) {
+          minTerm = tCode;
+        }
+      }
+    }
+  }
+
+  if (minTerm === null) {
+    return;
+  }
+
+  let minAcadYear = Math.floor((minTerm % 1000) / 10);
+  for (let item of checklist) {
+    if (item.isCompleted && item.termCode) {
+      let T = parseInt(String(item.termCode)) || 0;
+      let acadYear = Math.floor((T % 1000) / 10);
+      let actualYear = acadYear - minAcadYear + 1;
+      let actualSem = T % 10;
+
+      let recYear = parseInt(String(item.cc?.year)) || 0;
+      let recSem = parseInt(String(item.cc?.sem)) || 0;
+
+      if (recYear > 0 && recSem > 0 && recSem !== 5) {
+        let actualRank = actualYear * 10 + actualSem;
+        let recRank = recYear * 10 + recSem;
+        if (actualRank < recRank) {
+          item.isOutOfOrder = true;
+          item.outOfOrderReason = "early";
+        }
+      }
+    }
+  }
+}
+
+function attachFailedTakes(
+  checklist: ChecklistCourseStandalone[],
+  gradesRaw: StudentGradeTerm[]
+) {
+  for (const item of checklist) {
+    let courseId = item.courseId || item.cc?.course?.course_id;
+    if (!courseId) {
+      item.failedTakes = [];
+      continue;
+    }
+
+    let failedTakes = [];
+    for (const term of gradesRaw) {
+      if (!term.values) {
+        continue;
+      }
+      for (const rec of term.values) {
+        let recId = (rec.course && rec.course.course_id) || rec.course_id;
+        if (String(recId) === String(courseId)) {
+          let grade = parseFloat(rec.grade);
+          let passed = rec.grade === "S" || grade <= 3.0;
+          if (!passed && !isNaN(grade)) {
+            failedTakes.push({
+              grade: rec.grade,
+              termCode: rec.term,
+              termName: term.term,
+              courseId: recId,
+            });
+          }
+        }
+      }
+    }
+    item.failedTakes = failedTakes;
+  }
+}
 
 /**
  * Matches a student's raw grade history and planned courses against the selected
@@ -53,47 +171,11 @@ export function getCurriculumChecklist(
   let shouldApplyHiding = shouldApplyGradeHiding();
   let ignoredList = getIgnoredGradesList(curriculumId);
 
-  let passedPool: Record<string, GradeEntry[]> = {};
-  for (const term of gradesRaw) {
-    if (!term || !("values" in term) || !term.values) {
-      continue;
-    }
-    for (const gradeRec of term.values) {
-      let courseId =
-        (gradeRec.course && gradeRec.course.course_id) || gradeRec.course_id;
-      let termCode = gradeRec.term;
-      if (
-        shouldApplyHiding &&
-        courseId &&
-        termCode &&
-        (ignoredList.includes(
-          courseId + "_" + termCode + "_" + (gradeRec.grade || "")
-        ) ||
-          ignoredList.includes(courseId + "_" + termCode))
-      ) {
-        continue;
-      }
-      let grade = parseFloat(String(gradeRec.grade));
-      let passed = gradeRec.grade === "S" || grade <= 3.0;
-      if (passed) {
-        if (courseId) {
-          let cidStr = String(courseId);
-          if (!passedPool[cidStr]) {
-            passedPool[cidStr] = [];
-          }
-          gradeRec.termName = term.term;
-          passedPool[cidStr].push(gradeRec);
-        }
-      }
-    }
-  }
-
-  let availablePool: Record<string, GradeEntry[]> = {};
-  for (let key in passedPool) {
-    if (passedPool.hasOwnProperty(key)) {
-      availablePool[key] = [...passedPool[key]];
-    }
-  }
+  let { availablePool } = buildPassedGradePool(
+    gradesRaw,
+    shouldApplyHiding,
+    ignoredList
+  );
 
   // Keep only non-placeholder required courses scheduled for valid years/semesters
   let specificRequiredCourses: CurriculumCourseItem[] = [];
@@ -928,72 +1010,8 @@ export function getCurriculumChecklist(
     }
   }
 
-  // Analyze if any course was taken out of order based on student's earliest term
-  let minTerm: number | null = null;
-  for (let item of checklist) {
-    if (item.isCompleted && item.termCode) {
-      let tCode = parseInt(String(item.termCode));
-      if (!isNaN(tCode) && tCode > 0) {
-        if (minTerm === null || tCode < minTerm) {
-          minTerm = tCode;
-        }
-      }
-    }
-  }
-
-  if (minTerm !== null) {
-    let minAcadYear = Math.floor((minTerm % 1000) / 10);
-    for (let item of checklist) {
-      if (item.isCompleted && item.termCode) {
-        let T = parseInt(String(item.termCode)) || 0;
-        let acadYear = Math.floor((T % 1000) / 10);
-        let actualYear = acadYear - minAcadYear + 1;
-        let actualSem = T % 10;
-
-        let recYear = parseInt(String(item.cc?.year)) || 0;
-        let recSem = parseInt(String(item.cc?.sem)) || 0;
-
-        if (recYear > 0 && recSem > 0 && recSem !== 5) {
-          let actualRank = actualYear * 10 + actualSem;
-          let recRank = recYear * 10 + recSem;
-          if (actualRank < recRank) {
-            item.isOutOfOrder = true;
-            item.outOfOrderReason = `early`;
-          }
-        }
-      }
-    }
-  }
-
-  // For each checklist item, scan for failed takes and attach them
-  for (const item of checklist) {
-    let courseId = item.courseId || item.cc?.course?.course_id;
-    if (courseId) {
-      let failedTakes = [];
-      for (const term of gradesRaw) {
-        if (term.values) {
-          for (const rec of term.values) {
-            let recId = (rec.course && rec.course.course_id) || rec.course_id;
-            if (String(recId) === String(courseId)) {
-              let grade = parseFloat(rec.grade);
-              let passed = rec.grade === "S" || grade <= 3.0;
-              if (!passed && !isNaN(grade)) {
-                failedTakes.push({
-                  grade: rec.grade,
-                  termCode: rec.term,
-                  termName: term.term,
-                  courseId: recId,
-                });
-              }
-            }
-          }
-        }
-      }
-      item.failedTakes = failedTakes;
-    } else {
-      item.failedTakes = [];
-    }
-  }
+  annotateOutOfOrderCourses(checklist);
+  attachFailedTakes(checklist, gradesRaw);
 
   return checklist;
 }
