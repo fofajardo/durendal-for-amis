@@ -321,29 +321,37 @@ export function renderCalendarContent(container: HTMLElement) {
     selectedTermId = defaultTermId;
   }
 
+  const rawFilter = getValSilent("calendar_schedule_filter");
+  const scheduleFilter =
+    rawFilter === "student" || rawFilter === "faculty" ? rawFilter : "all";
+
   const enlistmentData = getEnlistmentForTerm(selectedTermId);
   const studentClasses = enlistmentData?.student_enlistment_classes || [];
   const facultyClasses = getFacultyClassesForTerm(selectedTermId);
 
-  // Merge student enlisted classes and faculty classes, avoiding duplicates by class id
+  // Merge student enlisted classes and faculty classes based on active filter, avoiding duplicates by class id
   const seenClassIds = new Set<string>();
   const classes: StudentEnlistmentClass[] = [];
 
-  for (const item of studentClasses) {
-    const cid = item?.class?.id;
-    if (cid) {
-      seenClassIds.add(String(cid));
-    }
-    classes.push(item);
-  }
-
-  for (const item of facultyClasses) {
-    const cid = item?.class?.id;
-    if (!cid || !seenClassIds.has(String(cid))) {
+  if (scheduleFilter === "all" || scheduleFilter === "student") {
+    for (const item of studentClasses) {
+      const cid = item?.class?.id;
       if (cid) {
         seenClassIds.add(String(cid));
       }
       classes.push(item);
+    }
+  }
+
+  if (scheduleFilter === "all" || scheduleFilter === "faculty") {
+    for (const item of facultyClasses) {
+      const cid = item?.class?.id;
+      if (!cid || !seenClassIds.has(String(cid))) {
+        if (cid) {
+          seenClassIds.add(String(cid));
+        }
+        classes.push(item);
+      }
     }
   }
 
@@ -412,6 +420,22 @@ export function renderCalendarContent(container: HTMLElement) {
     ...termOptionNodes
   );
 
+  const filterOptions = [
+    { value: "all", label: "All" },
+    { value: "student", label: "Student schedule" },
+    { value: "faculty", label: "Faculty schedule" },
+  ];
+  const filterSelect = select(
+    { id: "damis-schedule-filter", class: "damis-cal-select" },
+    ...filterOptions.map(function (opt) {
+      const optProps: Record<string, any> = { value: opt.value };
+      if (opt.value === scheduleFilter) {
+        optProps.selected = "selected";
+      }
+      return option(optProps, opt.label);
+    })
+  );
+
   const startInput = input({
     type: "date",
     id: "damis-term-start",
@@ -435,8 +459,22 @@ export function renderCalendarContent(container: HTMLElement) {
     { class: "damis-cal-controls" },
     div(
       { class: "damis-cal-term-group" },
-      label({ for: "damis-term-switcher", class: "damis-cal-label" }, "Term:"),
-      termSelect
+      div(
+        { style: "display: flex; align-items: center; gap: 0.375rem;" },
+        label(
+          { for: "damis-term-switcher", class: "damis-cal-label" },
+          "Term:"
+        ),
+        termSelect
+      ),
+      div(
+        { style: "display: flex; align-items: center; gap: 0.375rem;" },
+        label(
+          { for: "damis-schedule-filter", class: "damis-cal-label" },
+          "Show:"
+        ),
+        filterSelect
+      )
     ),
     div(
       { class: "damis-cal-dates-group" },
@@ -461,6 +499,12 @@ export function renderCalendarContent(container: HTMLElement) {
   // Term Switcher Change Event
   termSelect.addEventListener("change", function () {
     setVal("calendar_selected_term", termSelect.value);
+    renderCalendarContent(container);
+  });
+
+  // Schedule Filter Change Event
+  filterSelect.addEventListener("change", function () {
+    setVal("calendar_schedule_filter", filterSelect.value);
     renderCalendarContent(container);
   });
 
