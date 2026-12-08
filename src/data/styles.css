@@ -1578,10 +1578,6 @@ input:checked + .damis-slider:before {
   word-break: break-word;
 }
 
-.damis-settings-license-pre--flush {
-  margin-top: 0;
-}
-
 .damis-about-hero {
   padding: 1.5rem;
   border-bottom: 1px solid var(--damis-border);
