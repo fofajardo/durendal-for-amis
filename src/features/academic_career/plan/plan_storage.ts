@@ -89,6 +89,26 @@ export function getPlannedUnitsBaseKey(
 }
 
 /**
+ * Builds the storage key for a planned non-GPA override, mirroring `getPlannedGradeBaseKey`.
+ */
+export function getPlannedNonGpaBaseKey(
+  curriculumId: string | number,
+  courseId: string | number | null | undefined,
+  year?: string | number | null,
+  sem?: string | number | null,
+  type?: string | null,
+  index?: string | number | null
+): string {
+  if (courseId && String(courseId).trim() !== "") {
+    if (year != null && year !== "" && sem != null && sem !== "") {
+      return `planned_nongpa_${curriculumId}_course_${courseId}_${year}_${sem}`;
+    }
+    return `planned_nongpa_${curriculumId}_course_${courseId}`;
+  }
+  return `planned_nongpa_${curriculumId}_${year}_${sem}_${type}_${index}`;
+}
+
+/**
  * Removes a planned grade entry and any associated attempt-history keys from storage.
  */
 export function clearPlannedGrade(baseKey: string): void {
@@ -133,12 +153,16 @@ export function clearPlannedCourse(
     getPlannedGradeBaseKey(curriculumId, "", year, sem, type, index)
   );
   removeVal(getPlannedUnitsBaseKey(curriculumId, "", year, sem, type, index));
+  removeVal(getPlannedNonGpaBaseKey(curriculumId, "", year, sem, type, index));
   if (courseId && String(courseId).trim() !== "") {
     clearPlannedGrade(
       getPlannedGradeBaseKey(curriculumId, courseId, year, sem, type, index)
     );
     removeVal(
       getPlannedUnitsBaseKey(curriculumId, courseId, year, sem, type, index)
+    );
+    removeVal(
+      getPlannedNonGpaBaseKey(curriculumId, courseId, year, sem, type, index)
     );
   }
 }
@@ -152,6 +176,7 @@ export function resetPlanData(curriculumId: string | number): void {
   let plannedCoursePrefix = `planned_course_${curriculumId}_`;
   let plannedGradePrefix = `planned_grade_${curriculumId}_`;
   let plannedUnitsPrefix = `planned_units_${curriculumId}_`;
+  let plannedNonGpaPrefix = `planned_nongpa_${curriculumId}_`;
   let ignoredPrefix = `ignored_grades_${curriculumId}`;
 
   const allEntries = getAllEntries();
@@ -170,7 +195,8 @@ export function resetPlanData(curriculumId: string | number): void {
       key === ignoredPrefix ||
       key.startsWith(plannedCoursePrefix) ||
       key.startsWith(plannedGradePrefix) ||
-      key.startsWith(plannedUnitsPrefix)
+      key.startsWith(plannedUnitsPrefix) ||
+      key.startsWith(plannedNonGpaPrefix)
     ) {
       keysToRemove.push(key);
     }

@@ -186,6 +186,7 @@ export function renderPlanTab(
         courseId: gradeBtn.getAttribute("data-course-id"),
         currentGrade: gradeBtn.getAttribute("data-grade") || "",
         defaultUnits: gradeBtn.getAttribute("data-units"),
+        isNonGpa: gradeBtn.getAttribute("data-non-gpa") === "true",
         groupCourses,
         selectedCurriculum,
         onSave: refreshAcademicCareer,

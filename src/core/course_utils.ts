@@ -661,16 +661,22 @@ export function prepareGradesData(
             !isNaN(parsedCustomUnits)
               ? parsedCustomUnits
               : courseMeta.units;
+          let customNonGpa = getValSilent(
+            `planned_nongpa_${curriculumId}_${suffix}`
+          );
           plannedCourses.push({
             course_id: ("planned_" + suffix) as unknown as number,
             unit_taken: String(resolvedUnits),
             grade: String(customGrade).trim(),
+            ...(typeof customNonGpa === "boolean"
+              ? { is_non_gpa: customNonGpa }
+              : {}),
             course: {
               course_code: courseMeta.courseCode,
               title: courseMeta.title,
               units: resolvedUnits,
             },
-          });
+          } as GradeEntry);
         }
       }
     }
@@ -692,16 +698,22 @@ export function prepareGradesData(
             !isNaN(parsedCustomUnits)
               ? parsedCustomUnits
               : courseMeta.units;
+          let customNonGpa = getValSilent(
+            `planned_nongpa_${curriculumId}_course_${suffix}`
+          );
           plannedCourses.push({
             course_id: courseId as unknown as number,
             unit_taken: String(resolvedUnits),
             grade: String(customGrade).trim(),
+            ...(typeof customNonGpa === "boolean"
+              ? { is_non_gpa: customNonGpa }
+              : {}),
             course: {
               course_code: courseMeta.courseCode,
               title: courseMeta.title,
               units: resolvedUnits,
             },
-          });
+          } as GradeEntry);
         }
       }
     }
@@ -793,7 +805,13 @@ export function calculateGwa(
       let grade = parseFloat(String(course.grade));
       let passed = course.grade === "S" || grade <= 3.0;
       let parsedCourseId = parseInt(String(course.course_id));
-      if (SAIS_COURSE_IDS.includes(parsedCourseId) || isNaN(grade)) {
+      let nonGpaOverride = (course as GradeEntry & { is_non_gpa?: boolean })
+        .is_non_gpa;
+      let isNonGpa =
+        typeof nonGpaOverride === "boolean"
+          ? nonGpaOverride
+          : isNonGpaCourse(parsedCourseId);
+      if (isNonGpa || isNaN(grade)) {
         cumulativeUnitsTakenNotForGpa += course_units;
         if (passed) {
           cumulativeUnitsPassedNotForGpa += course_units;

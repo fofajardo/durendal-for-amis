@@ -8,6 +8,7 @@ import { cleanCourseTitle } from "#core/course_utils.js";
 import { openModal } from "#core/modals.js";
 import {
   getPlannedGradeBaseKey,
+  getPlannedNonGpaBaseKey,
   getPlannedUnitsBaseKey,
 } from "./plan_storage.js";
 import van from "vanjs-core";
@@ -24,6 +25,7 @@ export interface GroupCourseOption {
   code: string;
   title: string;
   units?: number;
+  isNonGpa?: boolean;
 }
 
 export interface OpenGradeModalOptions {
@@ -34,6 +36,7 @@ export interface OpenGradeModalOptions {
   courseId?: string | number | null;
   currentGrade?: string;
   defaultUnits?: string | number | null;
+  isNonGpa?: boolean;
   groupCourses?: GroupCourseOption[];
   selectedCurriculum?: Curriculum | null;
   onSave?: (grade?: string) => void;
@@ -53,6 +56,7 @@ export function openGradeModal({
   courseId,
   currentGrade,
   defaultUnits,
+  isNonGpa,
   groupCourses,
   selectedCurriculum,
   onSave,
@@ -137,6 +141,25 @@ export function openGradeModal({
     value: savedUnits != null ? String(savedUnits) : "",
   }) as HTMLInputElement;
 
+  let nonGpaKey = getPlannedNonGpaBaseKey(
+    curriculumId,
+    activeCourseId,
+    year,
+    sem,
+    type,
+    index
+  );
+  let savedNonGpa = getValSilent(nonGpaKey);
+  let initialNonGpa =
+    typeof savedNonGpa === "boolean" ? savedNonGpa : Boolean(isNonGpa);
+
+  const nonGpaCheckbox = input({
+    type: "checkbox",
+    id: "damis-grade-modal-nongpa",
+    class: "damis-plan-checkbox",
+    checked: initialNonGpa,
+  }) as HTMLInputElement;
+
   const modalFields = [];
   if (courseSelectNode) {
     modalFields.push(
@@ -171,6 +194,11 @@ export function openGradeModal({
         "Units Override (optional)"
       ),
       unitsInput
+    ),
+    label(
+      { class: "damis-plan-tool-label" },
+      nonGpaCheckbox,
+      "This is a non-GPA course"
     )
   );
 
@@ -220,6 +248,17 @@ export function openGradeModal({
           unitsInput.value = uVal != null ? String(uVal) : "";
           unitsInput.placeholder =
             chosenOpt?.units != null ? `${chosenOpt.units}` : "N/A";
+          let ngKey = getPlannedNonGpaBaseKey(
+            curriculumId,
+            chosenId,
+            year,
+            sem,
+            type,
+            index
+          );
+          let ngVal = getValSilent(ngKey);
+          nonGpaCheckbox.checked =
+            typeof ngVal === "boolean" ? ngVal : Boolean(chosenOpt?.isNonGpa);
         });
       }
 
@@ -252,6 +291,16 @@ export function openGradeModal({
                   index
                 )
               );
+              removeVal(
+                getPlannedNonGpaBaseKey(
+                  curriculumId,
+                  opt.courseId,
+                  year,
+                  sem,
+                  type,
+                  index
+                )
+              );
             }
           }
         }
@@ -272,6 +321,14 @@ export function openGradeModal({
           type,
           index
         );
+        let targetNonGpaKey = getPlannedNonGpaBaseKey(
+          curriculumId,
+          selectedCourseId,
+          year,
+          sem,
+          type,
+          index
+        );
         if (gradeVal) {
           setVal(gradeKey, gradeVal);
         } else {
@@ -284,6 +341,7 @@ export function openGradeModal({
         } else {
           removeVal(targetUnitsKey);
         }
+        setVal(targetNonGpaKey, nonGpaCheckbox.checked);
         if (onSave) {
           onSave();
         }

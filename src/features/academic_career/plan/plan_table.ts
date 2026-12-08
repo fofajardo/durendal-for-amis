@@ -12,6 +12,7 @@ import { groupChecklistCourses } from "./curriculum_checklist.js";
 import {
   formatPlanModeGrade,
   getPlannedGradeBaseKey,
+  getPlannedNonGpaBaseKey,
   getPlannedUnitsBaseKey,
   isGradeIgnored,
 } from "./plan_storage.js";
@@ -83,6 +84,7 @@ interface GroupCourseOption {
   code: string;
   title: string;
   units: number;
+  isNonGpa: boolean;
 }
 
 interface PlanActionCell {
@@ -90,6 +92,7 @@ interface PlanActionCell {
   isCompleted: boolean;
   grade?: string;
   units?: number;
+  isNonGpa?: boolean;
   courseId?: string | number;
   termCode?: string | number;
   failedTakes?: FailedTake[];
@@ -298,6 +301,21 @@ function buildPlanRows(
       }
       let courseId = item.cc?.course?.course_id || 0;
       let isNonGpa = isNonGpaCourse(courseId);
+      if (planMode && !item.isCompleted) {
+        let nonGpaOverride = getValSilent(
+          getPlannedNonGpaBaseKey(
+            opts.curriculumId,
+            item.courseId,
+            item.cc?.year,
+            item.cc?.sem,
+            item.placeholderType,
+            item.slotIndex
+          )
+        );
+        if (typeof nonGpaOverride === "boolean") {
+          isNonGpa = nonGpaOverride;
+        }
+      }
       if (isNonGpa) {
         termNonGpaUnits += u;
       } else {
@@ -356,6 +374,7 @@ function buildPlanRows(
               isCompleted: item.isCompleted,
               grade: item.grade,
               units: u,
+              isNonGpa,
               courseId: item.courseId,
               termCode: item.termCode,
               failedTakes: item.failedTakes,
@@ -400,12 +419,16 @@ function buildPlanRows(
       let plannedGroupCourseId: string | number | undefined = group.courseId;
       let groupCourseOptions: GroupCourseOption[] = [];
       if (!group.isCompleted && group.courses && group.courses.length > 0) {
-        groupCourseOptions = group.courses.map((c) => ({
-          courseId: c.course?.course_id || c.course_id || 0,
-          code: c.course?.course_code || "Unknown",
-          title: cleanCourseTitle(c.course?.title || ""),
-          units: parseUnits(c.course?.units, 3),
-        }));
+        groupCourseOptions = group.courses.map((c) => {
+          let cId = c.course?.course_id || c.course_id || 0;
+          return {
+            courseId: cId,
+            code: c.course?.course_code || "Unknown",
+            title: cleanCourseTitle(c.course?.title || ""),
+            units: parseUnits(c.course?.units, 3),
+            isNonGpa: isNonGpaCourse(cId),
+          };
+        });
         if (planMode) {
           for (const opt of groupCourseOptions) {
             let gKey = getPlannedGradeBaseKey(
@@ -442,6 +465,19 @@ function buildPlanRows(
       }
 
       let isNonGpa = isNonGpaCourse(courseId);
+      if (planMode && !group.isCompleted && plannedGroupCourseId) {
+        let nonGpaOverride = getValSilent(
+          getPlannedNonGpaBaseKey(
+            opts.curriculumId,
+            plannedGroupCourseId,
+            term.year,
+            term.sem
+          )
+        );
+        if (typeof nonGpaOverride === "boolean") {
+          isNonGpa = nonGpaOverride;
+        }
+      }
       if (isNonGpa) {
         termNonGpaUnits += u;
       } else {
@@ -484,6 +520,7 @@ function buildPlanRows(
               isCompleted: group.isCompleted,
               grade: group.grade,
               units: u,
+              isNonGpa,
               courseId: plannedGroupCourseId,
               termCode: group.termCode,
               failedTakes: group.failedTakes,
@@ -759,6 +796,7 @@ function renderActionsCell(
               "data-grade": currentGrade,
               "data-units":
                 cellActions.units != null ? String(cellActions.units) : "",
+              "data-non-gpa": cellActions.isNonGpa ? "true" : "false",
               "data-group-courses":
                 cellActions.groupCourses && cellActions.groupCourses.length > 0
                   ? JSON.stringify(cellActions.groupCourses)
