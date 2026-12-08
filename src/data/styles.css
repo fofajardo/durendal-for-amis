@@ -569,6 +569,21 @@ input:checked + .damis-slider:before {
   color: var(--damis-text);
 }
 
+.damis-dropdown-divider {
+  height: 1px;
+  background-color: var(--damis-border);
+  margin: 0.35rem 0.25rem;
+}
+
+.damis-dropdown-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
 /* ::::: cards, tables, empty states, banners & gridjs ::::: */
 
 .damis-card,

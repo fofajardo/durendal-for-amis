@@ -6,7 +6,6 @@ import { getValSilent, setVal } from "#core/globals.js";
 import { StorageKeys } from "#core/storage_keys.js";
 import { calculateGwa, prepareGradesData } from "#core/course_utils.js";
 import { renderEmptyState } from "#core/ui.js";
-import { renderSelectedCurriculumCard } from "./plan/selected_curriculum_card.js";
 import { renderPlanTab } from "./plan/tab_content.js";
 import { renderGradesTab } from "./grades/tab_content.js";
 import { renderTermStatisticsTab } from "./term_statistics/tab_content.js";
@@ -120,7 +119,6 @@ export function renderAcademicCareerTabs(container: HTMLElement) {
 
   // Render components into their respective containers
   // 1. Plan tab components
-  renderSelectedCurriculumCard(planContainer);
   renderPlanTab(planContainer, displayGradesRaw);
 
   // 2. Grades tab components
