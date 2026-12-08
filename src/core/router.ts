@@ -15,7 +15,7 @@ export function setShowDisclaimer(show: boolean): void {
 import van from "vanjs-core";
 import { Icon } from "./ui.js";
 
-const { span, a, div, p } = van.tags;
+const { span, a, div, p, strong } = van.tags;
 
 export interface CustomPageConfig {
   hash: string;
@@ -219,11 +219,13 @@ export function registerCustomPage(config: CustomPageConfig): void {
       if (!disclaimerEl) {
         disclaimerEl = div(
           {
-            class:
-              "damis-disclaimer text-center text-xs text-gray-500 mt-8 mb-4 px-4 select-none",
+            class: "damis-disclaimer",
           },
           p(
-            "This page was rendered by Durendal, an extension for AMIS, and all data is considered unofficial."
+            strong(
+              "This page is rendered by Durendal, an unofficial third-party browser extension not affiliated with or endorsed by the University of the Philippines or the DX AMIS Team."
+            ),
+            ' All displayed data and calculations are unofficial, provided "as is" for personal reference only, and should be verified against official university records.'
           )
         );
         pageEl.appendChild(disclaimerEl);

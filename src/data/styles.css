@@ -1094,3 +1094,14 @@ input:checked + .damis-slider:before {
   color: #1f2937;
   margin-bottom: 0.25rem;
 }
+
+.damis-disclaimer {
+  max-width: 42rem;
+  margin: 2rem auto 1rem;
+  padding: 0 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #6b7280;
+  user-select: none;
+}
