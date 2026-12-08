@@ -33,6 +33,71 @@ Durendal for AMIS is an open-source browser extension that adds quality-of-life 
 - Responsive layout fixes for smaller screens and mobile devices
 - Settings page for feature toggles, grade display/computation options (decimal places, truncate vs. round, Satisfactory 190-course GWA inclusion), and clearing cached data
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/000.png" alt="Curriculum checklist" />
+      <br />
+      <sub>Curriculum checklist</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/001.png" alt="Plan Mode with Latin honors projection" />
+      <br />
+      <sub>Plan Mode &amp; Latin honors projection</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/002.png" alt="Set planned grade" />
+      <br />
+      <sub>Set planned grade</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/003.png" alt="Set planned grade for course slot" />
+      <br />
+      <sub>Set planned grade for course slot</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/004.png" alt="Cumulative GWA breakdown and honor standing" />
+      <br />
+      <sub>Cumulative GWA &amp; honor standing</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/005.png" alt="Weekly class timetable and export menu" />
+      <br />
+      <sub>Weekly class timetable &amp; export</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/006.png" alt="Exported timetable PNG" />
+      <br />
+      <sub>Exported timetable PNG</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/007.png" alt="Add to Google Calendar" />
+      <br />
+      <sub>Add to Google Calendar</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/008.png" alt="Filtered semestral term selector" />
+      <br />
+      <sub>Filtered semestral term selector</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <img src="docs/screenshots/009.png" alt="Settings page" />
+      <br />
+      <sub>Settings page</sub>
+    </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
+  </tr>
+</table>
+
 ## Build Instructions
 
 1. Install [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/)
