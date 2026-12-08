@@ -103,12 +103,12 @@ export function updateHonorsCalculator({
     return;
   }
 
-  // Get actual GWA excluding simulated planned grades
-  let actualGrades = prepareGradesData(gradesData, {
-    includePlanned: false,
+  // Include planned grades in GWA projection
+  let effectiveGrades = prepareGradesData(gradesData, {
+    includePlanned: true,
     excludeIgnored: true,
   });
-  let actualGwaData = calculateGwa(actualGrades);
+  let actualGwaData = calculateGwa(effectiveGrades);
 
   let actualGp = actualGwaData?.cumulativeGp || 0.0;
   let actualUnits = actualGwaData?.cumulativeUnitsTakenTowardGpa || 0.0;
@@ -122,7 +122,7 @@ export function updateHonorsCalculator({
     : [];
   for (let term of grouped) {
     for (let standalone of term.standalone) {
-      if (!standalone.isCompleted) {
+      if (!standalone.isCompleted && !standalone.plannedGrade) {
         let rawUnits = standalone.cc?.course?.units;
         if (
           rawUnits === null ||
