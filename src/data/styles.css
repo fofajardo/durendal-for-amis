@@ -562,8 +562,6 @@ input:checked + .damis-slider:before {
   color: var(--damis-text);
 }
 
-
-
 /* ::::: cards, tables, empty states, banners & gridjs ::::: */
 
 .damis-card,
@@ -588,8 +586,10 @@ input:checked + .damis-slider:before {
   -webkit-overflow-scrolling: touch;
   position: relative;
   background:
-    linear-gradient(to right, var(--damis-bg) 30%, rgba(255, 255, 255, 0)) left top,
-    linear-gradient(to left, var(--damis-bg) 30%, rgba(255, 255, 255, 0)) right top,
+    linear-gradient(to right, var(--damis-bg) 30%, rgba(255, 255, 255, 0)) left
+      top,
+    linear-gradient(to left, var(--damis-bg) 30%, rgba(255, 255, 255, 0)) right
+      top,
     linear-gradient(to right, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0)) left top,
     linear-gradient(to left, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0)) right top;
   background-repeat: no-repeat;

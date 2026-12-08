@@ -211,10 +211,7 @@ export function renderGradesTab(
             { class: "damis-text-center damis-font-medium" },
             course.displayUnits
           ),
-          td(
-            { class: `damis-text-center ${gradeColor}` },
-            course.displayGrade
-          )
+          td({ class: `damis-text-center ${gradeColor}` }, course.displayGrade)
         )
       );
     }

@@ -455,15 +455,24 @@ export function renderPlanTab(
       );
     } else {
       countSpan.appendChild(
-        van.tags.span({ class: "damis-text-heading damis-font-bold" }, String(completed))
+        van.tags.span(
+          { class: "damis-text-heading damis-font-bold" },
+          String(completed)
+        )
       );
       countSpan.appendChild(document.createTextNode(" of "));
       countSpan.appendChild(
-        van.tags.span({ class: "damis-text-heading damis-font-bold" }, String(total))
+        van.tags.span(
+          { class: "damis-text-heading damis-font-bold" },
+          String(total)
+        )
       );
       countSpan.appendChild(document.createTextNode(" courses taken • "));
       countSpan.appendChild(
-        van.tags.span({ class: "damis-text-heading damis-font-bold" }, String(reqsLeft))
+        van.tags.span(
+          { class: "damis-text-heading damis-font-bold" },
+          String(reqsLeft)
+        )
       );
       countSpan.appendChild(document.createTextNode(" remaining"));
     }
@@ -1129,7 +1138,8 @@ export function renderPlanTab(
               { class: "damis-plan-inline-actions" },
               button(
                 {
-                  class: "damis-select-course-btn damis-plan-link damis-text-primary",
+                  class:
+                    "damis-select-course-btn damis-plan-link damis-text-primary",
                   "data-year": String(cellTitle.year || ""),
                   "data-sem": String(cellTitle.sem || ""),
                   "data-type": String(cellTitle.placeholderType || ""),
@@ -1146,7 +1156,8 @@ export function renderPlanTab(
               span({ class: "damis-plan-sep" }, "|"),
               button(
                 {
-                  class: "damis-clear-course-btn damis-plan-link damis-text-danger",
+                  class:
+                    "damis-clear-course-btn damis-plan-link damis-text-danger",
                   "data-year": String(cellTitle.year || ""),
                   "data-sem": String(cellTitle.sem || ""),
                   "data-type": String(cellTitle.placeholderType || ""),
@@ -1175,10 +1186,7 @@ export function renderPlanTab(
               div(
                 { class: "damis-plan-code-row" },
                 span({ class: "damis-plan-title-planned" }, cellTitle.title),
-                span(
-                  { class: "damis-plan-tag damis-text-muted" },
-                  "(planned)"
-                )
+                span({ class: "damis-plan-tag damis-text-muted" }, "(planned)")
               ),
             ];
 
@@ -1188,7 +1196,8 @@ export function renderPlanTab(
                   { class: "damis-plan-inline-actions" },
                   button(
                     {
-                      class: "damis-select-course-btn damis-plan-link damis-text-primary",
+                      class:
+                        "damis-select-course-btn damis-plan-link damis-text-primary",
                       "data-year": String(cellTitle.year || ""),
                       "data-sem": String(cellTitle.sem || ""),
                       "data-type": String(cellTitle.placeholderType || ""),
@@ -1205,7 +1214,8 @@ export function renderPlanTab(
                   span({ class: "damis-plan-sep" }, "|"),
                   button(
                     {
-                      class: "damis-clear-course-btn damis-plan-link damis-text-danger",
+                      class:
+                        "damis-clear-course-btn damis-plan-link damis-text-danger",
                       "data-year": String(cellTitle.year || ""),
                       "data-sem": String(cellTitle.sem || ""),
                       "data-type": String(cellTitle.placeholderType || ""),
@@ -1256,7 +1266,10 @@ export function renderPlanTab(
               );
             } else {
               titleChildren.push(
-                span({ class: "damis-text-subtle damis-italic" }, cellTitle.title)
+                span(
+                  { class: "damis-text-subtle damis-italic" },
+                  cellTitle.title
+                )
               );
             }
           }
@@ -1769,14 +1782,8 @@ export function renderPlanTab(
           td({ class: "damis-hidden-cell" }, code),
           td({ class: "damis-hidden-cell" }, title),
           td({ class: "damis-hidden-cell" }, termName),
-          td(
-            { class: "damis-hidden-cell damis-text-center" },
-            gradeDisplay
-          ),
-          td(
-            { class: "damis-hidden-cell damis-text-center" },
-            restoreBtn
-          )
+          td({ class: "damis-hidden-cell damis-text-center" }, gradeDisplay),
+          td({ class: "damis-hidden-cell damis-text-center" }, restoreBtn)
         )
       );
     }

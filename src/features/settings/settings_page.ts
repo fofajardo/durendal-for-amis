@@ -146,11 +146,7 @@ function renderSettingsPage(pageEl: HTMLElement) {
       div(
         { class: "damis-page-header" },
         div(h1({ class: "damis-page-title" }, "Settings")),
-        div(
-          { class: "damis-settings-actions" },
-          clearCacheBtn,
-          resetBtn
-        )
+        div({ class: "damis-settings-actions" }, clearCacheBtn, resetBtn)
       ),
       listContainer,
       div(
@@ -162,10 +158,7 @@ function renderSettingsPage(pageEl: HTMLElement) {
           )
         )
       ),
-      div(
-        { class: "damis-card damis-settings-card" },
-        aboutContainer
-      ),
+      div({ class: "damis-card damis-settings-card" }, aboutContainer),
       div(
         { class: "damis-page-header damis-settings-section-header" },
         div(

@@ -183,7 +183,10 @@ export function updateHonorsCalculator({
     if (totalUnits === 0) {
       return tr(
         { class: "damis-honors-row" },
-        td({ class: "damis-honors-cell damis-text-heading damis-font-semibold" }, name),
+        td(
+          { class: "damis-honors-cell damis-text-heading damis-font-semibold" },
+          name
+        ),
         td({ class: "damis-honors-cell damis-text-secondary" }, range),
         td({ class: "damis-honors-cell damis-text-muted" }, "-")
       );
@@ -193,7 +196,10 @@ export function updateHonorsCalculator({
       let met = actualGwa <= targetGwa && actualGwa > 0;
       return tr(
         { class: "damis-honors-row" },
-        td({ class: "damis-honors-cell damis-text-heading damis-font-semibold" }, name),
+        td(
+          { class: "damis-honors-cell damis-text-heading damis-font-semibold" },
+          name
+        ),
         td({ class: "damis-honors-cell damis-text-secondary" }, range),
         td(
           { class: "damis-honors-cell damis-font-medium" },
@@ -209,7 +215,10 @@ export function updateHonorsCalculator({
 
     let neededAverageNode;
     if (neededAverage < 1.0) {
-      neededAverageNode = span({ class: "damis-text-danger damis-font-bold" }, "Impossible");
+      neededAverageNode = span(
+        { class: "damis-text-danger damis-font-bold" },
+        "Impossible"
+      );
     } else if (neededAverage > 3.0) {
       neededAverageNode = span(
         { class: "damis-text-pass damis-font-bold" },
