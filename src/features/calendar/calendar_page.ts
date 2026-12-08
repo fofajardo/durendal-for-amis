@@ -67,6 +67,26 @@ function generateCourseColor(str: string) {
 }
 
 /**
+ * Formats an academic term dropdown label in the standard `<id> - <term> (<ay>)` format.
+ */
+function formatTermLabel(
+  termId: string,
+  term?: string | null,
+  ay?: string | null
+): string {
+  if (term && ay) {
+    return `${termId} - ${term} (${ay})`;
+  }
+  if (term) {
+    return `${termId} - ${term}`;
+  }
+  if (ay) {
+    return `${termId} (${ay})`;
+  }
+  return `Term ${termId}`;
+}
+
+/**
  * Collects and deduplicates available academic terms from defaults, cached student
  * terms, active term, enlistments, and faculty class storage, sorted descending by term ID.
  *
@@ -77,9 +97,10 @@ function getAvailableTerms() {
 
   // 1. Add terms from DEFAULT_ACADEMIC_TERMS
   for (const [tId, tInfo] of Object.entries(DEFAULT_ACADEMIC_TERMS)) {
-    termsMap.set(String(tId), {
-      term_id: String(tId),
-      label: `${tInfo.ay} – ${tInfo.term}`,
+    const idStr = String(tId);
+    termsMap.set(idStr, {
+      term_id: idStr,
+      label: formatTermLabel(idStr, tInfo.term, tInfo.ay),
       ay: tInfo.ay,
       term: tInfo.term,
     });
@@ -93,7 +114,7 @@ function getAvailableTerms() {
       if (idStr && !termsMap.has(idStr)) {
         termsMap.set(idStr, {
           term_id: idStr,
-          label: `${st.ay || ""} – ${st.term || ""}`.trim() || `Term ${idStr}`,
+          label: formatTermLabel(idStr, st.term, st.ay),
           ay: st.ay,
           term: st.term,
         });
@@ -109,7 +130,7 @@ function getAvailableTerms() {
     if (!termsMap.has(idStr)) {
       termsMap.set(idStr, {
         term_id: idStr,
-        label: `${at.ay || ""} – ${at.term || ""}`.trim() || `Term ${idStr}`,
+        label: formatTermLabel(idStr, at.term, at.ay),
         ay: at.ay,
         term: at.term,
       });
