@@ -19,10 +19,11 @@ import van from "vanjs-core";
 import { renderAboutSection } from "./about_section.js";
 import { renderSettingsGroups } from "./settings_row.js";
 import { Icon } from "#core/ui.js";
+import type { SettingGroup } from "#types/settings.js";
 
 const { div, h1, h2, button, span, pre, p, details, summary } = van.tags;
 
-const SETTINGS_GROUPS = [
+const SETTINGS_GROUPS: SettingGroup[] = [
   {
     id: "features",
     title: "Feature Patches",
