@@ -701,29 +701,25 @@ export function prepareGradesData(
     if (ignoredList.length > 0) {
       for (const termKey of Object.keys(prepared.student_grades)) {
         let term = prepared.student_grades[termKey];
-        if (!term || typeof term !== "object" || !Array.isArray(term.values)) {
+        if (!Array.isArray(term?.values)) {
           continue;
         }
         term.values = term.values.filter(function (course) {
-          let courseId =
-            course.course_id || (course.course && course.course.course_id);
-          let dbCourseId =
-            (course.course && course.course.course_id) || course.course_id;
           let termCode = course.term;
-          if (
-            termCode &&
-            ((courseId &&
-              (ignoredList.includes(
-                courseId + "_" + termCode + "_" + (course.grade || "")
-              ) ||
-                ignoredList.includes(courseId + "_" + termCode))) ||
-              (dbCourseId &&
-                (ignoredList.includes(
-                  dbCourseId + "_" + termCode + "_" + (course.grade || "")
-                ) ||
-                  ignoredList.includes(dbCourseId + "_" + termCode))))
-          ) {
-            return false;
+          if (!termCode) {
+            return true;
+          }
+          let ids = new Set(
+            [course.course_id, course.course?.course_id].filter(Boolean)
+          );
+          let grade = course.grade || "";
+          for (const id of ids) {
+            if (
+              ignoredList.includes(`${id}_${termCode}_${grade}`) ||
+              ignoredList.includes(`${id}_${termCode}`)
+            ) {
+              return false;
+            }
           }
           return true;
         });
@@ -757,12 +753,7 @@ export function calculateGwa(
 
   let gradesRaw: StudentGradeTerm[] = Object.values(gradesData.student_grades);
   for (const term of gradesRaw) {
-    if (
-      !term ||
-      typeof term !== "object" ||
-      !("values" in term) ||
-      !term.values
-    ) {
+    if (!Array.isArray(term?.values)) {
       console.log("[GRADES] Excluded:", term?.term, term?.message);
       continue;
     }
