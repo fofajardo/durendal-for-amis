@@ -2,20 +2,11 @@
  * Hash-based custom page router and sidebar link manager for injecting pages into AMIS.
  */
 
-let showDisclaimer = true;
-
-/**
- * Controls whether the unofficial-data disclaimer footer is appended to custom pages.
- *
- * @param show - `true` to display the disclaimer, `false` to omit it.
- */
-export function setShowDisclaimer(show: boolean): void {
-  showDisclaimer = show;
-}
 import van from "vanjs-core";
 import { Icon } from "./ui.js";
+import { appendDisclaimer } from "./disclaimer.js";
 
-const { span, a, div, p, strong } = van.tags;
+const { span, a } = van.tags;
 
 export interface CustomPageConfig {
   hash: string;
@@ -219,23 +210,7 @@ export function registerCustomPage(config: CustomPageConfig): void {
 
     render(pageEl);
 
-    if (showDisclaimer) {
-      let disclaimerEl = pageEl.querySelector(".damis-disclaimer");
-      if (!disclaimerEl) {
-        disclaimerEl = div(
-          {
-            class: "damis-disclaimer",
-          },
-          p(
-            strong(
-              "This page is rendered by Durendal, an unofficial third-party browser extension not affiliated with or endorsed by the University of the Philippines or the DX AMIS Team."
-            ),
-            ' All displayed data and calculations are unofficial, provided "as is" for personal reference only, and should be verified against official university records.'
-          )
-        );
-        pageEl.appendChild(disclaimerEl);
-      }
-    }
+    appendDisclaimer(pageEl);
 
     updateActiveSidebarLink(linkId);
   }
