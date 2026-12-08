@@ -1,11 +1,19 @@
 // Setting definitions and schemas for the settings UI
 
+export interface SettingSelectOption {
+  value: string;
+  label: string;
+}
+
 export interface SettingDefinition {
   key: string;
   title: string;
   description: string;
   dependsOn?: string;
   webExtensionOnly?: boolean;
+  options?: SettingSelectOption[];
+  getValue?: () => string;
+  onValueChange?: (value: string) => void;
 }
 
 export interface SettingGroup {
@@ -20,9 +28,12 @@ export interface SettingRowOptions {
   key: string;
   title: string;
   description: string;
-  isChecked: boolean;
+  isChecked?: boolean;
   isDisabled?: boolean;
   onChange?: ((key: string, value: boolean) => void) | null;
+  options?: SettingSelectOption[];
+  selectedValue?: string;
+  onValueChange?: ((value: string) => void) | null;
 }
 
 export interface SettingGroupCardOptions {

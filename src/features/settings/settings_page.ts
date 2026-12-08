@@ -7,6 +7,8 @@ import {
   getSetting,
   setSetting,
   resetSetting,
+  getGradeDecimalPlaces,
+  setGradeDecimalPlaces,
   SettingsKeys,
 } from "#core/settings.js";
 import { DURENDAL_LICENSE } from "#core/config.js";
@@ -49,6 +51,20 @@ const SETTINGS_GROUPS = [
         title: "Include Satisfactory 190 Courses in GWA",
         description:
           "Count 190-coded courses with an S grade as units toward GPA using their numeric grade.",
+      },
+      {
+        key: SettingsKeys.GRADE_DECIMAL_PLACES,
+        title: "Grade Decimal Places",
+        description: "Number of decimal places shown for grades and GWA.",
+        options: [
+          { value: "2", label: "2 decimal places" },
+          { value: "3", label: "3 decimal places" },
+          { value: "4", label: "4 decimal places" },
+        ],
+        getValue: () => String(getGradeDecimalPlaces()),
+        onValueChange: (val: string) => {
+          setGradeDecimalPlaces(Number(val));
+        },
       },
     ],
   },

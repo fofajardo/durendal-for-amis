@@ -9,6 +9,7 @@ export const SettingsKeys = Object.freeze({
   ENLIST_ALWAYS_SHOW_INFO: "ENLIST_ALWAYS_SHOW_INFO",
   IMPROVE_RESPONSIVE_DESIGN: "IMPROVE_RESPONSIVE_DESIGN",
   GWA_INCLUDE_SATISFACTORY_190: "GWA_INCLUDE_SATISFACTORY_190",
+  GRADE_DECIMAL_PLACES: "GRADE_DECIMAL_PLACES",
 });
 
 export const DEFAULT_CONFIG: Record<string, boolean> = {
@@ -61,4 +62,29 @@ export function setSetting(key: string, value: boolean): void {
  */
 export function resetSetting(key: string): void {
   removeVal("durendal_setting_" + key);
+}
+
+/**
+ * Returns the configured number of decimal places for grade/GWA display (2, 3, or 4).
+ */
+export function getGradeDecimalPlaces(): number {
+  const stored = getValSilent(
+    "durendal_setting_" + SettingsKeys.GRADE_DECIMAL_PLACES
+  );
+  const parsed = Number(stored);
+  if (parsed === 2 || parsed === 3 || parsed === 4) {
+    return parsed;
+  }
+  return 3;
+}
+
+/**
+ * Persists the configured number of decimal places for grade/GWA display (2, 3, or 4).
+ */
+export function setGradeDecimalPlaces(places: number): void {
+  const valid = places === 2 || places === 3 || places === 4 ? places : 3;
+  setVal(
+    "durendal_setting_" + SettingsKeys.GRADE_DECIMAL_PLACES,
+    String(valid)
+  );
 }

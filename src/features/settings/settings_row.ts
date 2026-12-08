@@ -11,7 +11,7 @@ import type {
   RenderSettingsGroupsOptions,
 } from "#types/settings.js";
 
-const { div, span, label, input, h2, p } = van.tags;
+const { div, span, label, input, select, option, h2, p } = van.tags;
 
 /**
  * Renders a single setting row with a title, description, and toggle switch.
@@ -23,37 +23,74 @@ export function renderSettingRow({
   key,
   title,
   description,
-  isChecked,
+  isChecked = false,
   isDisabled = false,
   onChange = null,
+  options,
+  selectedValue,
+  onValueChange = null,
 }: SettingRowOptions) {
   const rowClass = isDisabled
     ? "damis-settings-row damis-settings-row-disabled"
     : "damis-settings-row";
 
-  const inputProps: {
-    type: string;
-    "data-setting-key": string;
-    checked?: string;
-    disabled?: string;
-    onchange?: (e: Event) => void;
-  } = {
-    type: "checkbox",
-    "data-setting-key": key,
-  };
-  if (isChecked) {
-    inputProps.checked = "checked";
-  }
-  if (isDisabled) {
-    inputProps.disabled = "disabled";
-  }
-  if (onChange) {
-    inputProps.onchange = (e) => {
-      const target = e.target as HTMLInputElement | null;
-      if (target) {
-        onChange(key, target.checked);
-      }
+  let controlNode: HTMLElement;
+  if (options && options.length > 0) {
+    const selectProps: Record<string, any> = {
+      class: "damis-plan-select",
+      "data-setting-key": key,
     };
+    if (isDisabled) {
+      selectProps.disabled = "disabled";
+    }
+    if (onValueChange) {
+      selectProps.onchange = (e: Event) => {
+        const target = e.target as HTMLSelectElement | null;
+        if (target) {
+          onValueChange(target.value);
+        }
+      };
+    }
+    controlNode = select(
+      selectProps,
+      ...options.map((opt) => {
+        const optProps: Record<string, string> = { value: opt.value };
+        if (selectedValue === opt.value) {
+          optProps.selected = "selected";
+        }
+        return option(optProps, opt.label);
+      })
+    );
+  } else {
+    const inputProps: {
+      type: string;
+      "data-setting-key": string;
+      checked?: string;
+      disabled?: string;
+      onchange?: (e: Event) => void;
+    } = {
+      type: "checkbox",
+      "data-setting-key": key,
+    };
+    if (isChecked) {
+      inputProps.checked = "checked";
+    }
+    if (isDisabled) {
+      inputProps.disabled = "disabled";
+    }
+    if (onChange) {
+      inputProps.onchange = (e) => {
+        const target = e.target as HTMLInputElement | null;
+        if (target) {
+          onChange(key, target.checked);
+        }
+      };
+    }
+    controlNode = label(
+      { class: "damis-switch" },
+      input(inputProps),
+      span({ class: "damis-slider" })
+    );
   }
 
   return div(
@@ -63,11 +100,7 @@ export function renderSettingRow({
       span({ class: "damis-settings-name" }, title),
       span({ class: "damis-settings-desc" }, description)
     ),
-    label(
-      { class: "damis-switch" },
-      input(inputProps),
-      span({ class: "damis-slider" })
-    )
+    controlNode
   );
 }
 
@@ -147,8 +180,21 @@ export function renderSettingsGroups({
     }
 
     const rowNodes = visibleSettings.map((setting) => {
-      const isChecked = getSettingVal(setting.key);
       const isDisabled = isSettingDisabled ? isSettingDisabled(setting) : false;
+
+      if (setting.options && setting.options.length > 0) {
+        return renderSettingRow({
+          key: setting.key,
+          title: setting.title,
+          description: setting.description,
+          isDisabled,
+          options: setting.options,
+          selectedValue: setting.getValue ? setting.getValue() : undefined,
+          onValueChange: setting.onValueChange || null,
+        });
+      }
+
+      const isChecked = getSettingVal(setting.key);
 
       return renderSettingRow({
         key: setting.key,

@@ -3,7 +3,7 @@
  */
 
 import { getValSilent } from "./globals.js";
-import { getSetting, SettingsKeys } from "./settings.js";
+import { getGradeDecimalPlaces, getSetting, SettingsKeys } from "./settings.js";
 import { StorageKeys } from "./storage_keys.js";
 import { getCurriculumChecklist } from "#features/academic_career/plan/curriculum_checklist.js";
 import { getPlanData } from "#features/academic_career/plan/plan_storage.js";
@@ -500,7 +500,8 @@ export function computeTermGrades(term: StudentGradeTerm): ComputedTermSummary {
       termGradedUnits += u;
     }
 
-    let displayGrade = isNumeric ? gradeNum.toFixed(2) : gradeStr || "-";
+    let decimals = getGradeDecimalPlaces();
+    let displayGrade = isNumeric ? gradeNum.toFixed(decimals) : gradeStr || "-";
     let displayUnits = isNonGpa ? `(${u})` : `${u}`;
 
     courses.push({
@@ -529,16 +530,17 @@ export function computeTermGrades(term: StudentGradeTerm): ComputedTermSummary {
   let termGwaVal = term && term.gwa;
   let gwaDisplay = "-";
   let gwaNum: number | null = null;
+  let decimals = getGradeDecimalPlaces();
   if (
     termGwaVal !== undefined &&
     termGwaVal !== null &&
     !isNaN(parseFloat(String(termGwaVal)))
   ) {
     gwaNum = parseFloat(String(termGwaVal));
-    gwaDisplay = gwaNum.toFixed(3);
+    gwaDisplay = gwaNum.toFixed(decimals);
   } else if (termGradedUnits > 0) {
     gwaNum = termGp / termGradedUnits;
-    gwaDisplay = gwaNum.toFixed(3);
+    gwaDisplay = gwaNum.toFixed(decimals);
   }
 
   return {

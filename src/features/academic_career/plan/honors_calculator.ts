@@ -8,6 +8,7 @@ import {
   isNonGpaCourse,
   prepareGradesData,
 } from "#core/course_utils.js";
+import { getGradeDecimalPlaces } from "#core/settings.js";
 import { getPlanData, getPlanSlotKey, parseUnits } from "./plan_storage.js";
 import { renderEmptyState } from "#core/ui.js";
 import van from "vanjs-core";
@@ -250,7 +251,7 @@ export function updateHonorsCalculator({
         "Actual GWA: ",
         span(
           { class: "damis-text-heading damis-font-bold" },
-          actualUnits > 0 ? actualGwa.toFixed(3) : "N/A"
+          actualUnits > 0 ? actualGwa.toFixed(getGradeDecimalPlaces()) : "N/A"
         ),
         ` (${actualUnits} graded units completed)`
       ),

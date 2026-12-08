@@ -4,6 +4,7 @@
  */
 
 import van from "vanjs-core";
+import { getGradeDecimalPlaces } from "#core/settings.js";
 import type { StudentGradeTerm } from "#types/plan.js";
 
 const { div, table, thead, tbody, tr, th, td } = van.tags;
@@ -89,7 +90,7 @@ export function renderTermStatisticsTab(
           td({ class: "damis-font-bold" }, "Total Grade Points"),
           td(
             { class: "damis-text-right damis-font-bold" },
-            gwaData.cumulativeGp.toFixed(3)
+            gwaData.cumulativeGp.toFixed(getGradeDecimalPlaces())
           )
         ),
         tr(
@@ -102,7 +103,10 @@ export function renderTermStatisticsTab(
         tr(
           { class: "damis-table-total-row" },
           td("= GPA"),
-          td({ class: "damis-text-right" }, gwaData.cumulativeGpa.toFixed(3))
+          td(
+            { class: "damis-text-right" },
+            gwaData.cumulativeGpa.toFixed(getGradeDecimalPlaces())
+          )
         )
       )
     )
