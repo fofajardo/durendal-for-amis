@@ -4,7 +4,9 @@
   <h3>Unofficial companion extension with tools, fixes, and enhancements for AMIS.</h3>
 </div>
 
-Durendal for AMIS is an open-source browser extension that adds quality-of-life tools, layout fixes, and academic planning utilities to AMIS. All processing happens locally in your browser. This project is unofficial and not affiliated with UPLB or AMIS.
+Durendal for AMIS is an open-source browser extension that adds quality-of-life tools, layout fixes, and academic planning utilities to AMIS. All processing happens locally in your browser.
+
+This project is unofficial and is not affiliated with the University of the Philippines or the UP Los Baños DX AMIS Team.
 
 ## Build Instructions
 
