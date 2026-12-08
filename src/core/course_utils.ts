@@ -553,26 +553,28 @@ export function computeTermGrades(term: StudentGradeTerm): ComputedTermSummary {
 }
 
 /**
- * Calculates cumulative GWA and unit breakdowns across all terms, accounting for
- * plan mode, mock grade datasets, planned courses, and ignored grades.
+ * Prepares a student grades payload by applying plan-mode empty dataset override,
+ * optionally merging planned courses into `planned_virtual_term`, and optionally
+ * filtering out ignored courses.
  *
  * @param gradesData - Raw student grades payload.
- * @returns Cumulative GWA summary object, or `null` if no grades data is available.
+ * @param options - Controls whether planned courses are merged and ignored grades excluded.
+ * @returns Prepared grades payload, or `null` if no grades data is available.
  */
-export function calculateGwa(
-  gradesData: StudentGradesPayload | null | undefined
-) {
+export function prepareGradesData(
+  gradesData: StudentGradesPayload | null | undefined,
+  options: { includePlanned?: boolean; excludeIgnored?: boolean } = {}
+): StudentGradesPayload | null {
+  const { includePlanned = true, excludeIgnored = true } = options;
   let selectedCurriculum: Curriculum | null = getValSilent(
     StorageKeys.SELECTED_CURRICULUM
   );
   let curriculumId = selectedCurriculum?.curriculum_id || 0;
-  let ignoredList = getIgnoredGradesList(curriculumId);
-  let shouldApplyHiding = shouldApplyGradeHiding();
   let planMode = Boolean(getValSilent("plan_mode"));
   let testGradesDataset = getValSilent("test_grades_dataset") || "default";
 
   let gradesDataToUse = gradesData;
-  if (planMode && testGradesDataset === "empty") {
+  if (includePlanned && planMode && testGradesDataset === "empty") {
     gradesDataToUse = { student_grades: {} };
   }
 
@@ -580,8 +582,11 @@ export function calculateGwa(
     return null;
   }
 
-  if (planMode && selectedCurriculum) {
-    gradesDataToUse = JSON.parse(JSON.stringify(gradesDataToUse));
+  let prepared: StudentGradesPayload = JSON.parse(
+    JSON.stringify(gradesDataToUse)
+  );
+
+  if (includePlanned && planMode && selectedCurriculum) {
     const resolveCourseMeta = function (
       courseCode: string,
       courseId: number | string | null | undefined
@@ -681,14 +686,66 @@ export function calculateGwa(
     }
 
     if (plannedCourses.length > 0) {
-      if (!gradesDataToUse!.student_grades) {
-        gradesDataToUse!.student_grades = {};
+      if (!prepared.student_grades) {
+        prepared.student_grades = {};
       }
-      gradesDataToUse!.student_grades["planned_virtual_term"] = {
+      prepared.student_grades["planned_virtual_term"] = {
         term: "Planned Courses",
         values: plannedCourses,
       };
     }
+  }
+
+  if (excludeIgnored && shouldApplyGradeHiding() && prepared.student_grades) {
+    let ignoredList = getIgnoredGradesList(curriculumId);
+    if (ignoredList.length > 0) {
+      for (const termKey of Object.keys(prepared.student_grades)) {
+        let term = prepared.student_grades[termKey];
+        if (!term || typeof term !== "object" || !Array.isArray(term.values)) {
+          continue;
+        }
+        term.values = term.values.filter(function (course) {
+          let courseId =
+            course.course_id || (course.course && course.course.course_id);
+          let dbCourseId =
+            (course.course && course.course.course_id) || course.course_id;
+          let termCode = course.term;
+          if (
+            termCode &&
+            ((courseId &&
+              (ignoredList.includes(
+                courseId + "_" + termCode + "_" + (course.grade || "")
+              ) ||
+                ignoredList.includes(courseId + "_" + termCode))) ||
+              (dbCourseId &&
+                (ignoredList.includes(
+                  dbCourseId + "_" + termCode + "_" + (course.grade || "")
+                ) ||
+                  ignoredList.includes(dbCourseId + "_" + termCode))))
+          ) {
+            return false;
+          }
+          return true;
+        });
+      }
+    }
+  }
+
+  return prepared;
+}
+
+/**
+ * Calculates cumulative GWA and unit breakdowns across all terms from an
+ * already-merged and filtered grades payload.
+ *
+ * @param gradesData - Pre-merged/filtered student grades payload.
+ * @returns Cumulative GWA summary object, or `null` if no grades data is available.
+ */
+export function calculateGwa(
+  gradesData: StudentGradesPayload | null | undefined
+) {
+  if (!gradesData || !gradesData.student_grades) {
+    return null;
   }
 
   let allGpas = [];
@@ -698,9 +755,7 @@ export function calculateGwa(
   let cumulativeUnitsTakenTowardGpa = 0.0;
   let cumulativeUnitsPassedTowardGpa = 0.0;
 
-  let gradesRaw: StudentGradeTerm[] = Object.values(
-    gradesDataToUse!.student_grades!
-  );
+  let gradesRaw: StudentGradeTerm[] = Object.values(gradesData.student_grades);
   for (const term of gradesRaw) {
     if (
       !term ||
@@ -714,27 +769,6 @@ export function calculateGwa(
     let termGp = 0.0;
     let unitsTowardGpa = 0;
     for (const course of term.values) {
-      let courseId =
-        course.course_id || (course.course && course.course.course_id);
-      let dbCourseId =
-        (course.course && course.course.course_id) || course.course_id;
-      let termCode = course.term;
-      if (
-        shouldApplyHiding &&
-        termCode &&
-        ((courseId &&
-          (ignoredList.includes(
-            courseId + "_" + termCode + "_" + (course.grade || "")
-          ) ||
-            ignoredList.includes(courseId + "_" + termCode))) ||
-          (dbCourseId &&
-            (ignoredList.includes(
-              dbCourseId + "_" + termCode + "_" + (course.grade || "")
-            ) ||
-              ignoredList.includes(dbCourseId + "_" + termCode))))
-      ) {
-        continue;
-      }
       let course_units = getCourseUnits(course, 0);
       if (isNonNumericGrade(course.grade)) {
         let passed = String(course.grade).trim().toUpperCase() === "S";
@@ -858,6 +892,7 @@ export const courseUtils = {
   getIgnoredGradesList,
   getCourseTypeMap,
   computeTermGrades,
+  prepareGradesData,
   calculateGwa,
   getStudentMetadata,
 };

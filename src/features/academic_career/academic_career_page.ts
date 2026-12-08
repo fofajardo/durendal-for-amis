@@ -4,7 +4,7 @@
 
 import { getValSilent, setVal } from "#core/globals.js";
 import { StorageKeys } from "#core/storage_keys.js";
-import { calculateGwa } from "#core/course_utils.js";
+import { calculateGwa, prepareGradesData } from "#core/course_utils.js";
 import { renderEmptyState } from "#core/ui.js";
 import { renderSelectedCurriculumCard } from "./plan/selected_curriculum_card.js";
 import { renderPlanTab } from "./plan/tab_content.js";
@@ -44,10 +44,19 @@ export function renderAcademicCareerTabs(container: HTMLElement) {
     return;
   }
 
-  let gwaData = calculateGwa(gradesData);
-  if (!gwaData) {
+  let mergedGrades = prepareGradesData(gradesData, {
+    includePlanned: true,
+    excludeIgnored: false,
+  });
+  let filteredGrades = prepareGradesData(gradesData, {
+    includePlanned: true,
+    excludeIgnored: true,
+  });
+  let gwaData = calculateGwa(filteredGrades);
+  if (!gwaData || !mergedGrades?.student_grades) {
     return;
   }
+  let displayGradesRaw = Object.values(mergedGrades.student_grades);
 
   let activeSubtab = getValSilent("active_subtab") || "plan";
   if (activeSubtab === "term_grades") {
@@ -112,10 +121,10 @@ export function renderAcademicCareerTabs(container: HTMLElement) {
   // Render components into their respective containers
   // 1. Plan tab components
   renderSelectedCurriculumCard(planContainer);
-  renderPlanTab(planContainer, gwaData.gradesRaw);
+  renderPlanTab(planContainer, displayGradesRaw);
 
   // 2. Grades tab components
-  renderGradesTab(gradesContainer, gwaData.gradesRaw, gwaData);
+  renderGradesTab(gradesContainer, displayGradesRaw, gwaData);
 
   // 3. Term Statistics tab components
   renderTermStatisticsTab(termStatisticsContainer, gwaData);

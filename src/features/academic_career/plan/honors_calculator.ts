@@ -3,8 +3,11 @@
  * grades across remaining graded curriculum courses.
  */
 
-import { getValSilent, setVal, removeVal } from "#core/globals.js";
-import { calculateGwa, isNonGpaCourse } from "#core/course_utils.js";
+import {
+  calculateGwa,
+  isNonGpaCourse,
+  prepareGradesData,
+} from "#core/course_utils.js";
 import { groupChecklistCourses } from "./curriculum_checklist.js";
 import { renderEmptyState } from "#core/ui.js";
 import van from "vanjs-core";
@@ -101,14 +104,11 @@ export function updateHonorsCalculator({
   }
 
   // Get actual GWA excluding simulated planned grades
-  let oldPlanMode = getValSilent("plan_mode");
-  setVal("plan_mode", false);
-  let actualGwaData = calculateGwa(gradesData);
-  if (oldPlanMode !== null && oldPlanMode !== undefined) {
-    setVal("plan_mode", oldPlanMode);
-  } else {
-    removeVal("plan_mode");
-  }
+  let actualGrades = prepareGradesData(gradesData, {
+    includePlanned: false,
+    excludeIgnored: true,
+  });
+  let actualGwaData = calculateGwa(actualGrades);
 
   let actualGp = actualGwaData?.cumulativeGp || 0.0;
   let actualUnits = actualGwaData?.cumulativeUnitsTakenTowardGpa || 0.0;
