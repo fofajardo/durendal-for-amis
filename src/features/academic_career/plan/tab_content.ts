@@ -135,8 +135,8 @@ export function renderPlanTab(
     applyInNonPlan,
     ignoredCount: ignoredList.length,
   });
-  runHonorsCalculator();
   parentContainer.appendChild(container);
+  runHonorsCalculator();
 
   container.addEventListener("click", function (e: MouseEvent) {
     const target = e.target as HTMLElement | null;
