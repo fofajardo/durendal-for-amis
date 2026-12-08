@@ -667,7 +667,9 @@ export function prepareGradesData(
 
     for (const entry of allEntries) {
       if (entry.key && entry.key.startsWith(plannedGradeCoursePrefix)) {
-        let courseId = entry.key.replace(plannedGradeCoursePrefix, "");
+        let courseId = entry.key
+          .replace(plannedGradeCoursePrefix, "")
+          .split("_")[0];
         let customGrade = entry.value;
         if (customGrade && String(customGrade).trim() !== "") {
           let courseMeta = resolveCourseMeta("", courseId);

@@ -6,6 +6,7 @@
 import { getValSilent, setVal, removeVal } from "#core/globals.js";
 import { cleanCourseTitle } from "#core/course_utils.js";
 import { openModal } from "#core/modals.js";
+import { getPlannedGradeBaseKey } from "./plan_storage.js";
 import van from "vanjs-core";
 import type {
   CourseCatalogItem,
@@ -112,12 +113,14 @@ export function openGradeModal({
       saveBtn.addEventListener("click", function () {
         let gradeVal = selectNode.value;
         let curriculumId = selectedCurriculum?.curriculum_id || 0;
-        let gradeKey;
-        if (courseId && String(courseId).trim() !== "") {
-          gradeKey = `planned_grade_${curriculumId}_course_${courseId}`;
-        } else {
-          gradeKey = `planned_grade_${curriculumId}_${year}_${sem}_${type}_${index}`;
-        }
+        let gradeKey = getPlannedGradeBaseKey(
+          curriculumId,
+          courseId,
+          year,
+          sem,
+          type,
+          index
+        );
         if (gradeVal) {
           setVal(gradeKey, gradeVal);
         } else {

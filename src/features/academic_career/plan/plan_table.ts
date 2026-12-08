@@ -9,7 +9,11 @@ import {
   isNonGpaCourse,
 } from "#core/course_utils.js";
 import { groupChecklistCourses } from "./curriculum_checklist.js";
-import { formatPlanModeGrade, isGradeIgnored } from "./plan_storage.js";
+import {
+  formatPlanModeGrade,
+  getPlannedGradeBaseKey,
+  isGradeIgnored,
+} from "./plan_storage.js";
 import { Icon } from "#core/ui.js";
 import van from "vanjs-core";
 import type {
@@ -655,9 +659,14 @@ function renderActionsCell(
         )
       );
     } else if (!cellActions.isPlaceholder || cellActions.plannedCourseCode) {
-      let gradeKey = cellActions.courseId
-        ? `planned_grade_${curriculumId}_course_${cellActions.courseId}`
-        : `planned_grade_${curriculumId}_${cellActions.year}_${cellActions.sem}_${cellActions.placeholderType}_${cellActions.slotIndex}`;
+      let gradeKey = getPlannedGradeBaseKey(
+        curriculumId,
+        cellActions.courseId,
+        cellActions.year,
+        cellActions.sem,
+        cellActions.placeholderType,
+        cellActions.slotIndex
+      );
       let currentGrade = getValSilent(gradeKey) || "";
       let iconColor = currentGrade ? "damis-text-warn" : "";
 

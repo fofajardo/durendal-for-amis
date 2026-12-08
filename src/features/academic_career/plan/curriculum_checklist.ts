@@ -4,6 +4,7 @@
  */
 
 import { getValSilent, getAllEntries } from "#core/globals.js";
+import { getPlannedGradeBaseKey } from "./plan_storage.js";
 import {
   isPlaceholderSlot,
   pairHkCourses,
@@ -295,7 +296,12 @@ export function getCurriculumChecklist(
 
   for (const cc of unmatchedSpecificRequired) {
     let courseId = cc.course?.course_id || cc.course_id;
-    let plannedGradeKey = `planned_grade_${curriculumId}_course_${courseId}`;
+    let plannedGradeKey = getPlannedGradeBaseKey(
+      curriculumId,
+      courseId,
+      cc.year,
+      cc.sem
+    );
     let plannedGrade = planMode ? getValSilent(plannedGradeKey) : null;
 
     checklist.push({

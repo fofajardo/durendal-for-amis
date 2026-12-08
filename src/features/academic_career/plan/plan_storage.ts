@@ -60,6 +60,9 @@ export function getPlannedGradeBaseKey(
   index?: string | number | null
 ): string {
   if (courseId && String(courseId).trim() !== "") {
+    if (year != null && year !== "" && sem != null && sem !== "") {
+      return `planned_grade_${curriculumId}_course_${courseId}_${year}_${sem}`;
+    }
     return `planned_grade_${curriculumId}_course_${courseId}`;
   }
   return `planned_grade_${curriculumId}_${year}_${sem}_${type}_${index}`;
