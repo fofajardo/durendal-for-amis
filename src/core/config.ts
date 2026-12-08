@@ -3,7 +3,6 @@
  */
 
 export const IS_WEB_EXTENSION = __IS_WEB_EXTENSION__;
-export const AMIS_BASE_URL = __AMIS_BASE_URL__;
 export const AMIS_API_BASE_URL = __AMIS_API_BASE_URL__;
 export const AMIS_DOMAIN = __AMIS_DOMAIN__;
 declare const __DURENDAL_REPO_URL__: string;

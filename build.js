@@ -20,12 +20,10 @@ if (
 ) {
   await import("./plugins/build.js");
 } else {
-  const AMIS_BASE_URL = process.env.AMIS_BASE_URL;
   const AMIS_API_BASE_URL = process.env.AMIS_API_BASE_URL;
   const AMIS_DOMAIN = process.env.AMIS_DOMAIN;
 
   const requiredEnv = {
-    AMIS_BASE_URL,
     AMIS_API_BASE_URL,
     AMIS_DOMAIN,
   };
@@ -75,7 +73,6 @@ if (
     }
 
     return {
-      __AMIS_BASE_URL__: JSON.stringify(AMIS_BASE_URL),
       __AMIS_API_BASE_URL__: JSON.stringify(AMIS_API_BASE_URL),
       __AMIS_DOMAIN__: JSON.stringify(AMIS_DOMAIN),
       __DURENDAL_VERSION__: JSON.stringify(version),
