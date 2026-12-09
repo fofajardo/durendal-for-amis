@@ -26,9 +26,9 @@ const { div, h1, h2, button, span, pre, p, details, summary } = van.tags;
 const SETTINGS_GROUPS: SettingGroup[] = [
   {
     id: "features",
-    title: "Feature Patches",
+    title: "Patches",
     icon: "lucide:sparkles",
-    note: "Changes to feature patches require a page refresh to take effect.",
+    note: "Changes to patches require a page refresh to take effect.",
     settings: [
       {
         key: SettingsKeys.PATCH_STUDENT_TERMS_SEMESTRAL_ONLY,
