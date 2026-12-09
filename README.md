@@ -2,6 +2,11 @@
   <img src="src/extension/logo.svg" width="128" />
   <h1>Durendal for AMIS</h1>
   <h3>Unofficial companion extension with tools, fixes, and enhancements for AMIS.</h3>
+  <p>
+    <a href="https://chromewebstore.google.com/detail/durendal-for-amis/lbgaldchmbhdmfgkiolejidclmgdlllp">
+      <img src="https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Install on Chrome Web Store" />
+    </a>
+  </p>
 </div>
 
 Durendal for AMIS is an open-source browser extension that adds quality-of-life tools, layout fixes, and academic planning utilities to AMIS. All processing happens locally in your browser.
