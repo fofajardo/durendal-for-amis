@@ -132,6 +132,10 @@ The built extension is output to `dist/extension`.
 - Load `dist/extension/manifest.json` as a temporary add-on in Firefox (`about:debugging#/runtime/this-firefox` -> Load Temporary Add-on, persists until browser restart)
 - Package as a ZIP archive: `pnpm package:zip`
 
+## Privacy Policy
+
+Durendal for AMIS accesses and stores your AMIS academic data strictly locally on your device using your browser's built-in storage, and never sends it to external servers or shares it with third parties. See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
+
 ## License
 
 This project is licensed under the Mozilla Public License 2.0 (MPL 2.0). See [LICENSE](LICENSE) for details.
