@@ -166,6 +166,7 @@ export function printCalendar(
         room,
         facultyName,
         isFirst: index === 0,
+        isLast: index === components.length - 1,
         spanCount: components.length,
       });
     }
@@ -241,18 +242,25 @@ export function printCalendar(
           }
           table.data-table {
             width: 100%;
-            border-collapse: separate;
+            border-collapse: collapse;
             border-spacing: 0;
-            margin-bottom: 14px;
+            margin-bottom: 0;
+            table-layout: fixed;
           }
           table.data-table thead {
             display: table-header-group;
           }
+          .keep-together + .keep-together {
+            margin-top: -1px;
+          }
+          .keep-together {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
           table.data-table th,
           table.data-table td {
             padding: 4px 6px;
-            border-bottom: 1px solid #000;
-            border-right: 1px solid #000;
+            border: 1px solid #000;
             box-sizing: border-box;
           }
           table.data-table thead th {
@@ -261,11 +269,6 @@ export function printCalendar(
             font-weight: bold;
             font-size: 10.5px;
             text-align: left;
-            border-top: 1px solid #000;
-          }
-          table.data-table th:first-child,
-          table.data-table td:first-child {
-            border-left: 1px solid #000;
           }
           .timetable-wrapper {
             border: 1px solid #000;
@@ -430,23 +433,42 @@ export function printCalendar(
         <div class="section-heading">
           2. Enlisted Courses
         </div>
-        <table class="data-table">
-          <thead>
+        ${(() => {
+          const colgroup = `<colgroup>
+            <col style="width: 110px;" />
+            <col />
+            <col style="width: 50px;" />
+            <col style="width: 50px;" />
+            <col style="width: 140px;" />
+            <col style="width: 90px;" />
+            <col style="width: 120px;" />
+            <col style="width: 45px;" />
+          </colgroup>`;
+          const groups: (typeof tableRows)[] = [];
+          for (const r of tableRows) {
+            if (r.isFirst || groups.length === 0) {
+              groups.push([]);
+            }
+            groups[groups.length - 1].push(r);
+          }
+          const header = `<div class="keep-together"><table class="data-table">${colgroup}<thead>
             <tr>
-              <th style="width: 110px;">Course Code</th>
+              <th>Course Code</th>
               <th>Course Title</th>
-              <th style="width: 50px; text-align: center;">Section</th>
-              <th style="width: 50px; text-align: center;">Type</th>
-              <th style="width: 140px;">Schedule</th>
-              <th style="width: 90px;">Room</th>
-              <th style="width: 120px;">Instructor</th>
-              <th style="width: 45px; text-align: center;">Units</th>
+              <th style="text-align: center;">Section</th>
+              <th style="text-align: center;">Type</th>
+              <th>Schedule</th>
+              <th>Room</th>
+              <th>Instructor</th>
+              <th style="text-align: center;">Units</th>
             </tr>
-          </thead>
-          <tbody>
-            ${tableRows
-              .map(
-                (r) => `
+          </thead></table></div>`;
+          const body = groups
+            .map(
+              (group) =>
+                `<div class="keep-together"><table class="data-table">${colgroup}<tbody>${group
+                  .map(
+                    (r) => `
                   <tr>
                     ${r.isFirst ? `<td rowspan="${r.spanCount}" style="font-weight: bold; vertical-align: middle;">${r.courseCode}</td>` : ""}
                     ${r.isFirst ? `<td rowspan="${r.spanCount}" style="vertical-align: middle;">${r.courseTitle}</td>` : ""}
@@ -456,16 +478,18 @@ export function printCalendar(
                     <td>${r.room}</td>
                     <td>${r.facultyName}</td>
                     ${r.isFirst ? `<td rowspan="${r.spanCount}" style="text-align: center; vertical-align: middle;">${r.units}</td>` : ""}
-                  </tr>
-                `
-              )
-              .join("")}
+                  </tr>`
+                  )
+                  .join("")}</tbody></table></div>`
+            )
+            .join("");
+          const total = `<div class="keep-together"><table class="data-table">${colgroup}<tbody>
             <tr style="font-weight: bold; font-size: 10.5px;">
               <td colspan="7">Total Units</td>
               <td style="text-align: center;">${totalUnitsDisplay}</td>
-            </tr>
-          </tbody>
-        </table>
+            </tr></tbody></table></div>`;
+          return header + body + total;
+        })()}
 
         <script>
           window.addEventListener("load", function () {
