@@ -17,5 +17,6 @@ import "#features/settings/settings_page.js";
 
 // Interceptors, hooks, and tweaks
 import "./core/response_interceptor.js";
+import "./core/session_expired.js";
 import "./features/enlist/class_info.js";
 import "./features/responsive.js";

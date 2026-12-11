@@ -47,6 +47,12 @@ const SETTINGS_GROUPS: SettingGroup[] = [
         description:
           "Automatically wrap overflowing controls on smaller screens and mobile devices.",
       },
+      {
+        key: SettingsKeys.SESSION_EXPIRED_ALERT,
+        title: "Session Expired Alert",
+        description:
+          "Show a prompt to log in again when your AMIS session expires.",
+      },
     ],
   },
   {
