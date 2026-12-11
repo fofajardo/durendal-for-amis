@@ -33,7 +33,8 @@ Durendal for AMIS is an open-source browser extension that adds quality-of-life 
 
 ### Calendar
 
-- Weekly class timetable and class list per term for both student and faculty classes, with configurable term start/end dates
+- Weekly timetable and list of classes per term for both student and faculty roles, with configurable term start/end dates
+  * Unlike the Enlistment module in the Student Portal, the corresponding My Classes module in the Faculty Portal **does not display a calendar**. Durendal for AMIS addresses that issue with this dedicated Calendar module.
 - Export to PNG, iCal (`.ics`), Google Calendar, or printable PDF
 
 ### QOL
