@@ -491,7 +491,10 @@ export function renderCalendarContent(container: HTMLElement) {
           const termLabel = termInfo
             ? termInfo.label
             : `Term ${selectedTermId}`;
-          printCalendar(classes, termLabel);
+          const hasStudentClasses = classes.some((c) =>
+            studentClasses.includes(c)
+          );
+          printCalendar(classes, termLabel, hasStudentClasses);
         },
       },
     ],

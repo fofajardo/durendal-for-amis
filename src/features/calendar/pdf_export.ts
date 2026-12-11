@@ -2,7 +2,6 @@
  * @file Generates a printable HTML view of the student's weekly timetable and enlisted courses table.
  */
 
-import { getPrintDisclaimerText } from "#core/disclaimer.js";
 import {
   isNonGpaCourse,
   getCourseUnits,
@@ -21,17 +20,18 @@ import type { StudentEnlistmentClass, FacultyAssignment } from "#types/amis.js";
  *
  * @param classes - The list of enlisted classes to include.
  * @param termLabel - The formatted academic term label.
+ * @param hasStudentClasses - Whether any enlisted student classes are included; hides program/college when `false`.
  */
 export function printCalendar(
   classes: StudentEnlistmentClass[],
-  termLabel: string
+  termLabel: string,
+  hasStudentClasses = true
 ) {
   if (!classes || classes.length === 0) {
     return;
   }
 
-  const { studentName, campusId, saisId, programTitle, collegeName } =
-    getStudentMetadata();
+  const { studentName, programTitle, collegeName } = getStudentMetadata();
 
   const now = new Date();
   const dateStr = now.toLocaleDateString("en-US", {
@@ -248,12 +248,6 @@ export function printCalendar(
           table.data-table thead {
             display: table-header-group;
           }
-          table.data-table tbody {
-            page-break-inside: avoid;
-          }
-          table.data-table tr {
-            page-break-inside: avoid;
-          }
           table.data-table th,
           table.data-table td {
             padding: 4px 6px;
@@ -277,7 +271,6 @@ export function printCalendar(
             border: 1px solid #000;
             display: flex;
             margin-bottom: 14px;
-            page-break-inside: avoid;
             background: #fff;
           }
           .time-sidebar {
@@ -361,27 +354,23 @@ export function printCalendar(
           <button onclick="window.close()">Close</button>
         </div>
 
-        <div class="disclaimer">
-          ${getPrintDisclaimerText()}
-        </div>
-
         <table class="meta-table">
           <tr>
             <td style="width: 50%;">
-              <strong>Student Name:</strong> ${studentName}
+              <strong>Name:</strong> ${studentName}
             </td>
             <td style="width: 50%;">
-              <strong>Student No.:</strong> ${campusId}
+              <strong>Academic Term:</strong> ${termLabel}
             </td>
           </tr>
-          <tr>
+          ${
+            hasStudentClasses
+              ? `<tr>
             <td><strong>Degree Program:</strong> ${programTitle}</td>
-            <td><strong>SAIS ID:</strong> ${saisId}</td>
-          </tr>
-          <tr>
             <td><strong>College:</strong> ${collegeName}</td>
-            <td><strong>Academic Term:</strong> ${termLabel}</td>
-          </tr>
+          </tr>`
+              : ""
+          }
           <tr>
             <td><strong>Date Generated:</strong> ${dateStr}</td>
             <td></td>
@@ -438,10 +427,7 @@ export function printCalendar(
           </div>
         </div>
 
-        <div
-          class="section-heading"
-          style="page-break-before: always; margin-top: 0;"
-        >
+        <div class="section-heading">
           2. Enlisted Courses
         </div>
         <table class="data-table">
