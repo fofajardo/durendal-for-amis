@@ -6,6 +6,9 @@
     <a href="https://chromewebstore.google.com/detail/durendal-for-amis/lbgaldchmbhdmfgkiolejidclmgdlllp">
       <img src="https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Install on Chrome Web Store" />
     </a>
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/durendal-for-amis/">
+      <img src="https://img.shields.io/badge/Firefox_Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Install on Firefox Add-ons" />
+    </a>
   </p>
 </div>
 
