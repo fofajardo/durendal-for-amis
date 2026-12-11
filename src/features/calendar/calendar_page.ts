@@ -975,6 +975,22 @@ export function renderCalendarContent(container: HTMLElement) {
           td({ class: "damis-text-center" }, isFirst ? String(units) : ""),
           td({ class: "damis-font-medium damis-nowrap" }, scheduleStr),
           td({ class: "damis-nowrap" }, room),
+          td(
+            { class: "damis-text-center" },
+            room !== "TBA"
+              ? van.tags.a(
+                  {
+                    class: "damis-btn damis-btn-secondary damis-btn-sm",
+                    href: `https://room-tba.uplb.tools/?q=${encodeURIComponent(room)}`,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                    title: "Look up in Room TBA",
+                    "aria-label": `Look up ${room} in Room TBA`,
+                  },
+                  Icon({ icon: "mdi:map-search-outline" })
+                )
+              : ""
+          ),
           td(facultyName)
         )
       );
@@ -996,6 +1012,7 @@ export function renderCalendarContent(container: HTMLElement) {
             th({ class: "damis-text-center" }, "Units"),
             th("Schedule"),
             th("Room"),
+            th({ "aria-label": "Room lookup" }),
             th("Faculty")
           )
         ),
