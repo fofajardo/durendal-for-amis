@@ -270,7 +270,7 @@ if (
     packageExtension();
   } else if (process.argv.includes("--sign")) {
     execSync(
-      "web-ext sign --source-dir dist/extension --artifacts-dir dist/artifacts --channel unlisted",
+      "web-ext sign --source-dir dist/extension --artifacts-dir dist/artifacts --channel listed",
       {
         stdio: "inherit",
       }
