@@ -36,12 +36,14 @@ Durendal for AMIS is an open-source browser extension that adds quality-of-life 
 - Weekly timetable and list of classes per term for both student and faculty roles, with configurable term start/end dates
   * Unlike the Enlistment module in the Student Portal, the corresponding My Classes module in the Faculty Portal **does not display a calendar**. Durendal for AMIS addresses that issue with this dedicated Calendar module.
 - Export to PNG, iCal (`.ics`), Google Calendar, or printable PDF
+- One-click [Room TBA](https://room-tba.uplb.tools/) lookup button next to each room in the course list
 
 ### QOL
 
 - Filter term selectors to semestral and midyear terms only
 - Keep enlistment info panels expanded without accordion collapse
 - Responsive layout fixes for smaller screens and mobile devices
+- Session expired alert with a shortcut back to AMIS (toggleable in Settings)
 - Settings page for feature toggles, grade display/computation options (decimal places, truncate vs. round, Satisfactory 190-course GWA inclusion), and clearing cached data
 
 ## Screenshots
