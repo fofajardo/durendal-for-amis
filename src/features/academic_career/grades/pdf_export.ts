@@ -166,6 +166,22 @@ export function printGrades(
             padding: 0;
             padding-bottom: 20px;
           }
+          .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 110px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            color: rgba(0, 0, 0, 0.12);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+          }
           .no-print {
             margin-bottom: 16px;
             display: flex;
@@ -249,6 +265,7 @@ export function printGrades(
         </style>
       </head>
       <body>
+        <div class="watermark">UNOFFICIAL</div>
         <div class="no-print">
           <button onclick="window.print()">Print</button>
           <button onclick="window.close()">Close</button>
