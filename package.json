@@ -1,6 +1,6 @@
 {
   "name": "durendal-for-amis",
-  "version": "4.1.0",
+  "version": "4.1.0.1",
   "description": "Unofficial companion extension with tools, fixes, and enhancements for AMIS.",
   "type": "module",
   "imports": {
