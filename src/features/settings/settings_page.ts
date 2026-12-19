@@ -9,6 +9,8 @@ import {
   resetSetting,
   getGradeDecimalPlaces,
   setGradeDecimalPlaces,
+  getSetDecimalPlaces,
+  setSetDecimalPlaces,
   SettingsKeys,
 } from "#core/settings.js";
 import { DURENDAL_LICENSE } from "#core/config.js";
@@ -52,6 +54,21 @@ const SETTINGS_GROUPS: SettingGroup[] = [
         title: "Session Expired Alert",
         description:
           "Show a prompt to log in again when your AMIS session expires.",
+      },
+      {
+        key: SettingsKeys.SET_DECIMAL_PLACES,
+        title: "SET Results Decimal Places",
+        description:
+          "Number of decimal places shown for SET summary cards and mean scores.",
+        options: [
+          { value: "2", label: "2" },
+          { value: "3", label: "3" },
+          { value: "4", label: "4" },
+        ],
+        getValue: () => String(getSetDecimalPlaces()),
+        onValueChange: (val: string) => {
+          setSetDecimalPlaces(Number(val));
+        },
       },
     ],
   },

@@ -19,4 +19,5 @@ import "#features/settings/settings_page.js";
 import "./core/response_interceptor.js";
 import "./core/session_expired.js";
 import "./features/enlist/class_info.js";
+import "./features/faculty/set_results.js";
 import "./features/responsive.js";

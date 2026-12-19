@@ -12,6 +12,7 @@ export const SettingsKeys = Object.freeze({
   SESSION_EXPIRED_ALERT: "SESSION_EXPIRED_ALERT",
   GRADE_DECIMAL_PLACES: "GRADE_DECIMAL_PLACES",
   GRADE_TRUNCATE_DECIMALS: "GRADE_TRUNCATE_DECIMALS",
+  SET_DECIMAL_PLACES: "SET_DECIMAL_PLACES",
 });
 
 export const DEFAULT_CONFIG: Record<string, boolean> = {
@@ -91,6 +92,28 @@ export function setGradeDecimalPlaces(places: number): void {
     "durendal_setting_" + SettingsKeys.GRADE_DECIMAL_PLACES,
     String(valid)
   );
+}
+
+/**
+ * Returns the configured number of decimal places for SET results display (2, 3, or 4).
+ */
+export function getSetDecimalPlaces(): number {
+  const stored = getValSilent(
+    "durendal_setting_" + SettingsKeys.SET_DECIMAL_PLACES
+  );
+  const parsed = Number(stored);
+  if (parsed === 2 || parsed === 3 || parsed === 4) {
+    return parsed;
+  }
+  return 2;
+}
+
+/**
+ * Persists the configured number of decimal places for SET results display (2, 3, or 4).
+ */
+export function setSetDecimalPlaces(places: number): void {
+  const valid = places === 2 || places === 3 || places === 4 ? places : 2;
+  setVal("durendal_setting_" + SettingsKeys.SET_DECIMAL_PLACES, String(valid));
 }
 
 /**
